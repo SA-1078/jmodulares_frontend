@@ -1,0 +1,23 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { CssBaseline, ThemeProvider } from '@mui/material';
+import { jmodularesTheme } from './theme/theme';
+import { StoreConfigProvider } from './context/StoreConfigContext';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { App } from './App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider theme={jmodularesTheme}>
+      <CssBaseline />
+      <StoreConfigProvider>
+        <AuthProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </AuthProvider>
+      </StoreConfigProvider>
+    </ThemeProvider>
+  </StrictMode>,
+);
