@@ -96,7 +96,6 @@ export function AdminSettingsPage() {
       nombre_tienda: nombreTienda,
       slogan,
       cintillo_superior: cintillo,
-      whatsapp_numero: whatsapp,
       email_contacto: email,
       direccion_local: direccion,
       horario_atencion: horario,
@@ -148,7 +147,13 @@ export function AdminSettingsPage() {
               <TextField fullWidth label="Cintillo promocional superior" value={cintillo} onChange={(e) => setCintillo(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField fullWidth label="WhatsApp (ej: 593999999999)" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+              <TextField
+                fullWidth
+                disabled
+                label="WhatsApp (variable WHATSAPP_NUMBER)"
+                value={whatsapp || 'No configurado en .env'}
+                helperText="Se controla únicamente desde WHATSAPP_NUMBER en el servidor (.env / Vercel)."
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField fullWidth label="Correo de contacto" value={email} onChange={(e) => setEmail(e.target.value)} />

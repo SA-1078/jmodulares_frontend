@@ -9,7 +9,6 @@ import {
   Paper,
   Radio,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -17,15 +16,10 @@ import CreditCardIcon from '@mui/icons-material/CreditCard';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import { useStoreConfig } from '../../context/StoreConfigContext';
-import { validateCouponApi } from '../../api/orders.api';
-import { getApiErrorMessage } from '../../api/http';
 
 interface Props {
   paymentMethod: 'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA';
   onSelectPayment: (m: 'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA') => void;
-  subtotal: number;
-  appliedCoupon: { codigo: string; descuento: number } | null;
-  onApplyCoupon: (coupon: { codigo: string; descuento: number } | null) => void;
   submitting: boolean;
   onBack: () => void;
   onSubmit: () => void;
@@ -34,30 +28,12 @@ interface Props {
 export function CheckoutPaymentStep({
   paymentMethod,
   onSelectPayment,
-  subtotal,
-  appliedCoupon,
-  onApplyCoupon,
   submitting,
   onBack,
   onSubmit,
 }: Props) {
   const { config } = useStoreConfig();
-  const [couponInput, setCouponInput] = useState(appliedCoupon?.codigo || '');
-  const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-
-  const handleValidateCoupon = async () => {
-    if (!couponInput.trim()) return;
-    setCouponMsg(null);
-    try {
-      const res = await validateCouponApi(couponInput.trim(), subtotal);
-      onApplyCoupon({ codigo: res.codigo, descuento: res.descuento });
-      setCouponMsg(`Cupón ${res.codigo} aplicado (-$${res.descuento.toFixed(2)})`);
-    } catch (err: unknown) {
-      onApplyCoupon(null);
-      setCouponMsg(getApiErrorMessage(err, 'Cupón inválido'));
-    }
-  };
 
   const options = [
     {
@@ -83,22 +59,6 @@ export function CheckoutPaymentStep({
   return (
     <Stack spacing={3}>
       <Typography variant="h4">Método de pago</Typography>
-
-      <Stack direction="row" spacing={1}>
-        <TextField
-          size="small"
-          fullWidth
-          label="¿Tienes un cupón de descuento? (Ej: BIENVENIDO10)"
-          value={couponInput}
-          onChange={(e) => setCouponInput(e.target.value)}
-        />
-        <Button variant="outlined" onClick={handleValidateCoupon}>
-          Aplicar
-        </Button>
-      </Stack>
-      {couponMsg && (
-        <Alert severity={appliedCoupon ? 'success' : 'warning'}>{couponMsg}</Alert>
-      )}
 
       <Stack spacing={1.5}>
         {options.map((opt) => {

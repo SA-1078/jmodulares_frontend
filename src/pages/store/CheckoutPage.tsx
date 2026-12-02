@@ -300,9 +300,6 @@ export function CheckoutPage() {
               <CheckoutPaymentStep
                 paymentMethod={paymentMethod}
                 onSelectPayment={setPaymentMethod}
-                subtotal={subtotal}
-                appliedCoupon={appliedCoupon}
-                onApplyCoupon={setAppliedCoupon}
                 submitting={submitting}
                 onBack={() => setStep(1)}
                 onSubmit={handleSubmit}
@@ -316,7 +313,8 @@ export function CheckoutPage() {
             <OrderSummarySidebar
               items={items}
               subtotal={subtotal}
-              descuento={appliedCoupon?.descuento || 0}
+              appliedCoupon={appliedCoupon}
+              onApplyCoupon={setAppliedCoupon}
               costoEnvio={shippingCost}
               ivaPorcentaje={Number(config.iva_porcentaje || 15)}
             />
