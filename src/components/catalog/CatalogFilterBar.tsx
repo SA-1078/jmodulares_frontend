@@ -111,7 +111,7 @@ export function CatalogFilterBar({
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        alignItems={{ xs: 'stretch', sm: 'center' }}
         spacing={2}
       >
         <FormControlLabel
@@ -129,7 +129,7 @@ export function CatalogFilterBar({
           size="small"
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
-          sx={{ minWidth: 210, borderRadius: 999, bgcolor: '#FFFFFF' }}
+          sx={{ minWidth: { xs: '100%', sm: 210 }, borderRadius: 999, bgcolor: '#FFFFFF' }}
         >
           <MenuItem value="recientes">Destacadas y recientes</MenuItem>
           <MenuItem value="precio_asc">Precio: menor a mayor</MenuItem>

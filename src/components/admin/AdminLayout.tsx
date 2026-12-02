@@ -1,16 +1,21 @@
+import { useState } from 'react';
 import {
+  AppBar,
   Box,
   Button,
   CircularProgress,
   Divider,
   Drawer,
+  IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Stack,
+  Toolbar,
   Typography,
 } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
@@ -47,6 +52,7 @@ export function AdminLayout() {
   const { isAdminOrStaff, loading, user, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   if (loading) {
     return (
@@ -60,79 +66,157 @@ export function AdminLayout() {
     return <Navigate to="/login" replace />;
   }
 
+  const currentSection =
+    ADMIN_ITEMS.find((item) => item.to === pathname)?.label || 'Panel Admin';
+
+  const drawerContent = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Typography variant="h5" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 500, mb: 0.5, px: 1 }}>
+        JModulares Admin
+      </Typography>
+      <Typography variant="caption" sx={{ color: '#F2B88D', px: 1, mb: 2 }}>
+        {user?.nombre} ({user?.rol})
+      </Typography>
+      <Divider sx={{ borderColor: 'rgba(250,245,236,0.16)', mb: 2 }} />
+
+      <List sx={{ flex: 1, overflowY: 'auto' }}>
+        {ADMIN_ITEMS.map((item) => {
+          const active = pathname === item.to;
+          return (
+            <ListItemButton
+              key={item.to}
+              component={RouterLink}
+              to={item.to}
+              onClick={() => setMobileOpen(false)}
+              sx={{
+                borderRadius: 3,
+                mb: 0.5,
+                bgcolor: active ? '#D96B43' : 'transparent',
+                color: '#FAF5EC',
+                '&:hover': { bgcolor: active ? '#D96B43' : 'rgba(255,255,255,0.08)' },
+              }}
+            >
+              <ListItemIcon sx={{ color: '#FAF5EC', minWidth: 38 }}>
+                {item.icon}
+              </ListItemIcon>
+              <ListItemText primary={item.label} />
+            </ListItemButton>
+          );
+        })}
+      </List>
+
+      <Stack spacing={1} sx={{ pt: 1 }}>
+        <Button
+          component={RouterLink}
+          to="/"
+          onClick={() => setMobileOpen(false)}
+          variant="outlined"
+          startIcon={<StorefrontOutlinedIcon />}
+          sx={{ color: '#FAF5EC', borderColor: 'rgba(250,245,236,0.35)' }}
+        >
+          Ver tienda
+        </Button>
+        <Button
+          color="secondary"
+          onClick={() => {
+            setMobileOpen(false);
+            logout();
+            navigate('/');
+          }}
+        >
+          Cerrar sesión
+        </Button>
+      </Stack>
+    </Box>
+  );
+
+  const drawerPaperSx = {
+    width: 260,
+    bgcolor: '#2C1A14',
+    color: '#FAF5EC',
+    borderRight: 0,
+    p: 2,
+  };
+
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#FAF5EC' }}>
-      <Drawer
-        variant="permanent"
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
+        minHeight: '100vh',
+        bgcolor: '#FAF5EC',
+        overflowX: 'clip',
+      }}
+    >
+      <AppBar
+        position="sticky"
+        elevation={0}
         sx={{
-          width: 250,
-          flexShrink: 0,
-          display: { xs: 'none', md: 'block' },
-          '& .MuiDrawer-paper': {
-            width: 250,
-            bgcolor: '#2C1A14',
-            color: '#FAF5EC',
-            borderRight: 0,
-            p: 2,
-          },
+          display: { xs: 'flex', md: 'none' },
+          bgcolor: '#2C1A14',
+          color: '#FAF5EC',
+          borderBottom: '1px solid rgba(250,245,236,0.12)',
         }}
       >
-        <Typography variant="h5" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 500, mb: 0.5, px: 1 }}>
-          JModulares Admin
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#F2B88D', px: 1, mb: 2 }}>
-          {user?.nombre} ({user?.rol})
-        </Typography>
-        <Divider sx={{ borderColor: 'rgba(250,245,236,0.16)', mb: 2 }} />
-
-        <List sx={{ flex: 1 }}>
-          {ADMIN_ITEMS.map((item) => {
-            const active = pathname === item.to;
-            return (
-              <ListItemButton
-                key={item.to}
-                component={RouterLink}
-                to={item.to}
-                sx={{
-                  borderRadius: 3,
-                  mb: 0.5,
-                  bgcolor: active ? '#D96B43' : 'transparent',
-                  color: '#FAF5EC',
-                  '&:hover': { bgcolor: active ? '#D96B43' : 'rgba(255,255,255,0.08)' },
-                }}
-              >
-                <ListItemIcon sx={{ color: '#FAF5EC', minWidth: 38 }}>
-                  {item.icon}
-                </ListItemIcon>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            );
-          })}
-        </List>
-
-        <Stack spacing={1}>
+        <Toolbar sx={{ gap: 1 }}>
+          <IconButton
+            color="inherit"
+            edge="start"
+            aria-label="Abrir menú administrativo"
+            onClick={() => setMobileOpen(true)}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              variant="subtitle1"
+              noWrap
+              sx={{ fontFamily: DISPLAY_FONT, fontWeight: 600, lineHeight: 1.2 }}
+            >
+              JModulares Admin
+            </Typography>
+            <Typography variant="caption" noWrap sx={{ color: '#F2B88D', display: 'block' }}>
+              {currentSection}
+            </Typography>
+          </Box>
           <Button
             component={RouterLink}
             to="/"
+            size="small"
             variant="outlined"
-            startIcon={<StorefrontOutlinedIcon />}
-            sx={{ color: '#FAF5EC', borderColor: 'rgba(250,245,236,0.35)' }}
+            sx={{ color: '#FAF5EC', borderColor: 'rgba(250,245,236,0.35)', flexShrink: 0 }}
           >
-            Ver tienda
+            Tienda
           </Button>
-          <Button
-            color="secondary"
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-          >
-            Cerrar sesión
-          </Button>
-        </Stack>
+        </Toolbar>
+      </AppBar>
+
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': drawerPaperSx,
+        }}
+      >
+        {drawerContent}
       </Drawer>
 
-      <Box component="main" sx={{ flex: 1, p: { xs: 2, md: 4 }, overflowX: 'auto' }}>
+      <Drawer
+        variant="permanent"
+        sx={{
+          width: 260,
+          flexShrink: 0,
+          display: { xs: 'none', md: 'block' },
+          '& .MuiDrawer-paper': drawerPaperSx,
+        }}
+      >
+        {drawerContent}
+      </Drawer>
+
+      <Box component="main" sx={{ flex: 1, minWidth: 0, p: { xs: 2, md: 4 } }}>
         <Outlet />
       </Box>
     </Box>

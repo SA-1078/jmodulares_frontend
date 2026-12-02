@@ -131,7 +131,11 @@ export async function fetchAdminOrdersApi(
 export async function updateOrderStatusApi(
   id: number,
   estado: string,
+  options?: { motivo_cambio?: string; restaurar_stock?: boolean },
 ): Promise<Order> {
-  const res = await http.put(`/sales/${id}`, { estado });
+  const res = await http.put(`/sales/${id}`, {
+    estado,
+    ...options,
+  });
   return unwrapData<Order>(res.data);
 }

@@ -194,13 +194,14 @@ export function CategoryBentoSection({ categories }: CategoryBentoSectionProps) 
 
       <Box
         component={RouterLink}
-        to="/tienda?ofertas=true"
+        to="/tienda?enOferta=true"
         sx={{
           mt: 4,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          p: { xs: 3, md: 3.5 },
+          gap: 2,
+          p: { xs: 2.5, md: 3.5 },
           borderRadius: '20px',
           bgcolor: '#D94326',
           color: '#FAF5EC',

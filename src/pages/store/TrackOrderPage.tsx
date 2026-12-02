@@ -14,6 +14,8 @@ import {
   Stepper,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
@@ -28,16 +30,33 @@ import type { Order } from '../../types/models';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { getApiErrorMessage } from '../../api/http';
 import { useAuth } from '../../context/AuthContext';
+import { getOrderStatusChipColor } from '../../utils/orderStatus';
 
-const STEPS = ['PENDIENTE_PAGO', 'PAGADO', 'EN_PREPARACION', 'ENVIADO', 'ENTREGADO'];
+const DELIVERY_STEPS = [
+  { key: 'PENDIENTE_PAGO', label: 'Registrado' },
+  { key: 'PAGADO', label: 'Pagado' },
+  { key: 'EN_PREPARACION', label: 'Preparación' },
+  { key: 'ENVIADO', label: 'Enviado' },
+  { key: 'ENTREGADO', label: 'Entregado' },
+];
 
-function getActiveStep(estado: string): number {
+const PICKUP_STEPS = [
+  { key: 'PENDIENTE_PAGO', label: 'Registrado' },
+  { key: 'PAGADO', label: 'Pagado' },
+  { key: 'EN_PREPARACION', label: 'Preparación' },
+  { key: 'ENTREGADO', label: 'Entregado' },
+];
+
+function getActiveStep(estado: string, isPickup: boolean): number {
   if (estado === 'POR_COORDINAR_WHATSAPP') return 0;
-  const idx = STEPS.indexOf(estado);
+  const steps = isPickup ? PICKUP_STEPS : DELIVERY_STEPS;
+  const idx = steps.findIndex((s) => s.key === estado);
   return idx >= 0 ? idx : 0;
 }
 
 export function TrackOrderPage() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { user, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const [codigo, setCodigo] = useState(searchParams.get('codigo') || '');
@@ -92,12 +111,12 @@ export function TrackOrderPage() {
 
   if (!user) {
     return (
-      <Container maxWidth="sm" sx={{ py: 10 }}>
+      <Container maxWidth="sm" sx={{ py: { xs: 5, sm: 10 } }}>
         <SeoHead
           title="Rastrear Pedido | JModulares"
           description="Inicia sesión para consultar el estado de tus pedidos en JModulares."
         />
-        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
+        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, textAlign: 'center' }}>
           <LockOutlinedIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 1 }} />
           <Typography variant="h4" sx={{ mb: 1.5 }}>
             Inicia sesión para rastrear tu pedido
@@ -108,7 +127,7 @@ export function TrackOrderPage() {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center">
             <Button
               component={RouterLink}
-              to="/login?redirect=/rastrear"
+              to="/login"
               variant="contained"
               color="secondary"
             >
@@ -116,7 +135,7 @@ export function TrackOrderPage() {
             </Button>
             <Button
               component={RouterLink}
-              to="/login?modo=registro&redirect=/rastrear"
+              to="/login?modo=registro"
               variant="outlined"
             >
               Registrarse
@@ -128,24 +147,27 @@ export function TrackOrderPage() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: 6 }}>
+    <Container maxWidth="md" sx={{ py: { xs: 4, sm: 6 } }}>
       <SeoHead
         title="Rastrear Pedido | JModulares"
         description="Consulta el estado de tus pedidos en JModulares."
       />
 
-      <Typography variant="h2" sx={{ textAlign: 'center', mb: 1 }}>
+      <Typography
+        variant="h2"
+        sx={{ textAlign: 'center', mb: 1, fontSize: { xs: '1.9rem', sm: '2.5rem' } }}
+      >
         Rastrear mis pedidos
       </Typography>
       <Typography
         variant="body1"
         color="text.secondary"
-        sx={{ textAlign: 'center', mb: 4 }}
+        sx={{ textAlign: 'center', mb: { xs: 3, sm: 4 }, wordBreak: 'break-word' }}
       >
         Ingresa tu código de orden o selecciona cualquiera de tus compras registradas en <strong>{user.email}</strong>.
       </Typography>
 
-      <Paper variant="outlined" sx={{ p: 3.5, mb: 3 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2.25, sm: 3.5 }, mb: 3 }}>
         <Box component="form" onSubmit={handleTrack}>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
@@ -162,7 +184,7 @@ export function TrackOrderPage() {
               color="secondary"
               disabled={loading}
               startIcon={<SearchIcon />}
-              sx={{ minWidth: 160 }}
+              sx={{ minWidth: { xs: '100%', sm: 160 } }}
             >
               Consultar
             </Button>
@@ -195,16 +217,16 @@ export function TrackOrderPage() {
       {error && <Alert severity="warning" sx={{ mb: 3 }}>{error}</Alert>}
 
       {order && (
-        <Paper variant="outlined" sx={{ p: 4 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 2.25, sm: 4 } }}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             justifyContent="space-between"
             alignItems={{ sm: 'center' }}
-            spacing={1}
+            spacing={1.5}
             sx={{ mb: 3 }}
           >
             <Box>
-              <Typography variant="h5" fontWeight={700}>
+              <Typography variant="h5" fontWeight={700} sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                 Orden {order.codigo_orden}
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -214,10 +236,10 @@ export function TrackOrderPage() {
                   : `Envío a ${order.ciudad || ''}`}
               </Typography>
             </Box>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Chip
                 label={order.estado}
-                color={order.estado === 'CANCELADO' ? 'error' : 'secondary'}
+                color={getOrderStatusChipColor(order.estado)}
               />
               <Button
                 size="small"
@@ -232,19 +254,32 @@ export function TrackOrderPage() {
             </Stack>
           </Stack>
 
-          {order.estado !== 'CANCELADO' && (
+          {order.estado === 'CANCELADO' ? (
+            <Alert severity="error" sx={{ my: 2 }}>
+              Este pedido fue cancelado antes de completarse el pago.
+            </Alert>
+          ) : order.estado === 'REEMBOLSADO' ? (
+            <Alert severity="warning" sx={{ my: 2 }}>
+              Este pedido fue reembolsado. Si necesitas asistencia adicional, contáctanos por WhatsApp.
+            </Alert>
+          ) : (
             <Stepper
-              activeStep={getActiveStep(order.estado)}
-              alternativeLabel
-              sx={{ my: 3 }}
-            >
-              {['Registrado', 'Pagado', 'Preparación', 'Enviado', 'Entregado'].map(
-                (label) => (
-                  <Step key={label}>
-                    <StepLabel>{label}</StepLabel>
-                  </Step>
-                ),
+              activeStep={getActiveStep(
+                order.estado,
+                order.tipo_entrega === 'RETIRO_LOCAL',
               )}
+              orientation={isMobile ? 'vertical' : 'horizontal'}
+              alternativeLabel={!isMobile}
+              sx={{ my: { xs: 2, sm: 3 } }}
+            >
+              {(order.tipo_entrega === 'RETIRO_LOCAL'
+                ? PICKUP_STEPS
+                : DELIVERY_STEPS
+              ).map((step) => (
+                <Step key={step.key}>
+                  <StepLabel>{step.label}</StepLabel>
+                </Step>
+              ))}
             </Stepper>
           )}
 
@@ -256,12 +291,14 @@ export function TrackOrderPage() {
                 key={d.id_detalle}
                 direction="row"
                 justifyContent="space-between"
+                alignItems="flex-start"
+                spacing={2}
               >
-                <Typography variant="body2">
+                <Typography variant="body2" sx={{ minWidth: 0 }}>
                   {d.cantidad}x {d.nombre_producto}{' '}
                   {d.color_seleccionado ? `(${d.color_seleccionado})` : ''}
                 </Typography>
-                <Typography variant="body2" fontWeight={700}>
+                <Typography variant="body2" fontWeight={700} sx={{ flexShrink: 0 }}>
                   ${Number(d.subtotal).toFixed(2)}
                 </Typography>
               </Stack>

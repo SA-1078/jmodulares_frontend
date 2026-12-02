@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -13,8 +13,11 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { confirmPayphoneApi } from '../../api/orders.api';
-import { resolveAssetUrl } from '../../api/http';
+import {
+  confirmPayphoneApi,
+  downloadInvoicePdfApi,
+} from '../../api/orders.api';
+import { getApiErrorMessage } from '../../api/http';
 
 export function PaymentResponsePage() {
   const [searchParams] = useSearchParams();
@@ -23,10 +26,12 @@ export function PaymentResponsePage() {
   const [result, setResult] = useState<{
     approved: boolean;
     status: string;
+    saleId?: number;
     codigo_orden: string;
     total?: number;
     pdfFile?: string | null;
   } | null>(null);
+  const confirmedRef = useRef<string | null>(null);
 
   useEffect(() => {
     const idParam = searchParams.get('id');
@@ -40,16 +45,19 @@ export function PaymentResponsePage() {
       return;
     }
 
+    const dedupeKey = `${idParam}:${clientTxId}`;
+    if (confirmedRef.current === dedupeKey) return;
+    confirmedRef.current = dedupeKey;
+
     void confirmPayphoneApi({
       id: Number(idParam),
       clientTxId,
       demo,
     })
       .then(setResult)
-      .catch((err) =>
+      .catch((err: unknown) =>
         setError(
-          err?.response?.data?.message ||
-            'No pudimos confirmar el pago con Payphone.',
+          getApiErrorMessage(err, 'No pudimos confirmar el pago con Payphone.'),
         ),
       )
       .finally(() => setLoading(false));
@@ -78,27 +86,34 @@ export function PaymentResponsePage() {
               </Typography>
             )}
             <Typography variant="body2" color="text.secondary">
-              Enviamos el comprobante de tu pedido a tu correo electrónico.
+              Tu pedido quedó confirmado. Puedes descargar el comprobante PDF o seguir su estado en tiempo real.
             </Typography>
 
             <Stack spacing={1.5} sx={{ width: '100%', pt: 1 }}>
-              {result.pdfFile && (
+              {result.saleId && (
                 <Button
                   variant="contained"
                   color="secondary"
                   startIcon={<PictureAsPdfOutlinedIcon />}
-                  href={resolveAssetUrl(`/facturas/${result.pdfFile}`)}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() =>
+                    void downloadInvoicePdfApi(
+                      result.saleId as number,
+                      result.codigo_orden,
+                    )
+                  }
                 >
                   Descargar Comprobante PDF
                 </Button>
               )}
-              <Button component={RouterLink} to="/rastrear" variant="outlined">
+              <Button
+                component={RouterLink}
+                to={`/rastrear?codigo=${result.codigo_orden}`}
+                variant="outlined"
+              >
                 Rastrear mi pedido
               </Button>
-              <Button component={RouterLink} to="/tienda">
-                Volver a la tienda
+              <Button component={RouterLink} to="/mis-pedidos">
+                Ver todos mis pedidos
               </Button>
             </Stack>
           </Stack>

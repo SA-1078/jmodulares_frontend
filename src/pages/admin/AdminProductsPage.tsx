@@ -63,7 +63,12 @@ export function AdminProductsPage() {
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        justifyContent="space-between"
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        spacing={2}
+      >
         <Typography variant="h3">Sillas y Variantes</Typography>
         <Button
           variant="contained"

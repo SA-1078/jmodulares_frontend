@@ -74,9 +74,10 @@ export function AdminUsersPage() {
     <Stack spacing={3}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2}>
         <Typography variant="h3">Usuarios y Roles</Typography>
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
           <TextField
             size="small"
+            fullWidth
             placeholder="Buscar nombre o correo..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -85,6 +86,7 @@ export function AdminUsersPage() {
             variant="contained"
             color="secondary"
             startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
             onClick={() => {
               setEditing(null);
               setDialogOpen(true);

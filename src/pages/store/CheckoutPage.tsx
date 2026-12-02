@@ -12,6 +12,8 @@ import {
   StepLabel,
   Stepper,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
@@ -45,6 +47,8 @@ import { getApiErrorMessage } from '../../api/http';
 const STEPS = ['Entrega', 'Tus datos', 'Pago'];
 
 export function CheckoutPage() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const { items, subtotal, clearCart } = useCart();
   const { user, loading: authLoading } = useAuth();
@@ -238,7 +242,7 @@ export function CheckoutPage() {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 5 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 3.5, md: 5 } }}>
       <SeoHead
         title="Finaliza tu pedido | JModulares"
         description="Completa tu compra de sillas con Payphone o WhatsApp."
@@ -251,8 +255,14 @@ export function CheckoutPage() {
         spacing={2}
         sx={{ mb: 4 }}
       >
-        <Typography variant="h3">Finaliza tu pedido</Typography>
-        <Stepper activeStep={step} sx={{ minWidth: { md: 360 } }}>
+        <Typography variant="h3" sx={{ fontSize: { xs: '1.85rem', sm: '2.25rem' } }}>
+          Finaliza tu pedido
+        </Typography>
+        <Stepper
+          activeStep={step}
+          alternativeLabel={isMobile}
+          sx={{ minWidth: { md: 360 } }}
+        >
           {STEPS.map((label) => (
             <Step key={label}>
               <StepLabel>{label}</StepLabel>
@@ -267,9 +277,9 @@ export function CheckoutPage() {
         </Alert>
       )}
 
-      <Grid container spacing={4}>
+      <Grid container spacing={{ xs: 3, md: 4 }}>
         <Grid size={{ xs: 12, md: 7.5 }}>
-          <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 5 }}>
+          <Paper variant="outlined" sx={{ p: { xs: 2.25, sm: 3, md: 4 }, borderRadius: 5 }}>
             {step === 0 && (
               <CheckoutDeliveryStep
                 value={delivery}

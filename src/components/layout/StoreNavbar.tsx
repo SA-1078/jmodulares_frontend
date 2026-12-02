@@ -277,6 +277,7 @@ export function StoreNavbar() {
               ...NAV_LINKS,
               ...(user
                 ? [
+                    { label: 'Mi cuenta', to: '/mi-cuenta' },
                     { label: 'Mis pedidos', to: '/mis-pedidos' },
                     { label: 'Rastrear pedido', to: '/rastrear' },
                   ]

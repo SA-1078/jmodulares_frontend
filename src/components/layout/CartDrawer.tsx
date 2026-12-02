@@ -151,6 +151,14 @@ export function CartDrawer() {
                         {item.color_nombre}
                       </Typography>
                     </Stack>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      display="block"
+                      sx={{ mt: 0.25 }}
+                    >
+                      ${Number(item.precio_unitario).toFixed(2)} c/u
+                    </Typography>
                     <Stack
                       direction="row"
                       justifyContent="space-between"

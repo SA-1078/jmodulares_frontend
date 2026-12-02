@@ -22,7 +22,6 @@ interface ProductPurchasePanelProps {
   ivaPorcentaje: number;
   whatsappHref: string;
   onAddToCart: () => void;
-  onBuyWithPayphone: () => void;
 }
 
 export function ProductPurchasePanel({
@@ -35,7 +34,6 @@ export function ProductPurchasePanel({
   ivaPorcentaje,
   whatsappHref,
   onAddToCart,
-  onBuyWithPayphone,
 }: ProductPurchasePanelProps) {
   const stock = selectedVariant?.stock_actual ?? 0;
 
@@ -144,29 +142,17 @@ export function ProductPurchasePanel({
       </Stack>
 
       <Stack spacing={1.5} sx={{ pt: 1 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-          <Button
-            fullWidth
-            size="large"
-            variant="contained"
-            color="secondary"
-            startIcon={<ShoppingBagOutlinedIcon />}
-            disabled={!selectedVariant || stock <= 0}
-            onClick={onAddToCart}
-          >
-            Agregar al carrito
-          </Button>
-          <Button
-            fullWidth
-            size="large"
-            variant="contained"
-            color="primary"
-            disabled={!selectedVariant || stock <= 0}
-            onClick={onBuyWithPayphone}
-          >
-            Pagar con Payphone
-          </Button>
-        </Stack>
+        <Button
+          fullWidth
+          size="large"
+          variant="contained"
+          color="secondary"
+          startIcon={<ShoppingBagOutlinedIcon />}
+          disabled={!selectedVariant || stock <= 0}
+          onClick={onAddToCart}
+        >
+          Agregar al carrito
+        </Button>
 
         <Button
           fullWidth

@@ -9,7 +9,7 @@ import {
   Link,
   Typography,
 } from '@mui/material';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 import { CommentItem, Product, ProductVariant } from '../../types/models';
 import { fetchProductBySlug, fetchProductComments } from '../../api/catalog.api';
 import { resolveAssetUrl } from '../../api/http';
@@ -22,7 +22,6 @@ import { ProductReviewsSection } from '../../components/catalog/ProductReviewsSe
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams();
-  const navigate = useNavigate();
   const { addItem } = useCart();
   const { config } = useStoreConfig();
 
@@ -125,7 +124,7 @@ export function ProductDetailPage() {
         jsonLd={jsonLd}
       />
 
-      <Breadcrumbs sx={{ mb: 3 }}>
+      <Breadcrumbs sx={{ mb: 3, '& .MuiBreadcrumbs-ol': { flexWrap: 'wrap' } }}>
         <Link component={RouterLink} to="/" underline="hover" color="inherit">
           Inicio
         </Link>
@@ -135,12 +134,12 @@ export function ProductDetailPage() {
         <Typography color="text.primary">{product.nombre}</Typography>
       </Breadcrumbs>
 
-      <Grid container spacing={5}>
+      <Grid container spacing={{ xs: 3, md: 5 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Box
             sx={{
               bgcolor: '#F8EAE2',
-              p: 3,
+              p: { xs: 1.5, sm: 3 },
               borderRadius: 6,
               border: '1px solid #EFE4D6',
             }}
@@ -175,11 +174,6 @@ export function ProductDetailPage() {
             onAddToCart={() =>
               selectedVariant && addItem(product, selectedVariant, qty)
             }
-            onBuyWithPayphone={() => {
-              if (!selectedVariant) return;
-              addItem(product, selectedVariant, qty);
-              navigate('/checkout');
-            }}
           />
         </Grid>
       </Grid>

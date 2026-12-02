@@ -24,7 +24,8 @@ export function CatalogPage() {
   const [loading, setLoading] = useState(true);
 
   const selectedCategory = searchParams.get('categoria') || '';
-  const enOferta = searchParams.get('enOferta') || '';
+  const enOferta =
+    searchParams.get('enOferta') || searchParams.get('ofertas') || '';
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [sort, setSort] = useState('recientes');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
@@ -67,6 +68,7 @@ export function CatalogPage() {
     if (slug) next.set('categoria', slug);
     else next.delete('categoria');
     next.delete('enOferta');
+    next.delete('ofertas');
     setSearchParams(next);
   }
 

@@ -19,7 +19,7 @@ export function Footer() {
         color: '#FAF5EC',
         borderRadius: { xs: '24px 24px 0 0', md: '36px 36px 0 0' },
         pt: 7,
-        pb: 4,
+        pb: { xs: 10, sm: 4 },
       }}
     >
       <Container maxWidth="lg">

@@ -19,14 +19,24 @@ import { getApiErrorMessage } from '../../api/http';
 export function AuthPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, register } = useAuth();
+  const { user, login, register } = useAuth();
   const [tab, setTab] = useState(
     searchParams.get('modo') === 'registro' ? 1 : 0,
   );
 
+  const redirectParam = searchParams.get('redirect');
+  const checkoutRedirect = redirectParam === '/checkout' ? '/checkout' : '/';
+
   useEffect(() => {
     setTab(searchParams.get('modo') === 'registro' ? 1 : 0);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (user) {
+      navigate(checkoutRedirect, { replace: true });
+    }
+  }, [user, checkoutRedirect, navigate]);
+
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [email, setEmail] = useState('');
@@ -39,26 +49,12 @@ export function AuthPage() {
     setLoading(true);
     setError('');
     try {
-      const loggedUser =
-        tab === 0
-          ? await login(email, password)
-          : await register({ nombre, email, telefono, password });
-
-      const redirectParam = searchParams.get('redirect');
-      const safeRedirect =
-        redirectParam &&
-        redirectParam.startsWith('/') &&
-        !redirectParam.startsWith('//')
-          ? redirectParam
-          : null;
-
-      if (safeRedirect) {
-        navigate(safeRedirect);
-      } else if (loggedUser.rol === 'admin' || loggedUser.rol === 'empleado') {
-        navigate('/admin');
+      if (tab === 0) {
+        await login(email, password);
       } else {
-        navigate('/mis-pedidos');
+        await register({ nombre, email, telefono, password });
       }
+      navigate(checkoutRedirect, { replace: true });
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Credenciales o datos inválidos.'));
     } finally {
@@ -67,8 +63,8 @@ export function AuthPage() {
   };
 
   return (
-    <Container maxWidth="xs" sx={{ py: 7 }}>
-      <Paper variant="outlined" sx={{ p: 4 }}>
+    <Container maxWidth="xs" sx={{ py: { xs: 4, sm: 7 } }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 } }}>
         <Typography variant="h4" sx={{ textAlign: 'center', mb: 2 }}>
           Mi cuenta
         </Typography>

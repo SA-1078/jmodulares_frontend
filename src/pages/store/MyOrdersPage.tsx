@@ -19,6 +19,7 @@ import {
   fetchMyOrdersApi,
 } from '../../api/orders.api';
 import type { Order } from '../../types/models';
+import { getOrderStatusChipColor } from '../../utils/orderStatus';
 
 export function MyOrdersPage() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -29,7 +30,7 @@ export function MyOrdersPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      navigate('/login?redirect=/mis-pedidos');
+      navigate('/login');
       return;
     }
     void fetchMyOrdersApi()
@@ -46,16 +47,17 @@ export function MyOrdersPage() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: 6 }}>
+    <Container maxWidth="md" sx={{ py: { xs: 4, sm: 6 } }}>
       <Stack
-        direction="row"
+        direction={{ xs: 'column', sm: 'row' }}
         justifyContent="space-between"
-        alignItems="center"
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        spacing={2}
         sx={{ mb: 4 }}
       >
         <Box>
           <Typography variant="h3">Mis pedidos</Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
             Hola, {user?.nombre} ({user?.email})
           </Typography>
         </Box>
@@ -73,7 +75,7 @@ export function MyOrdersPage() {
       {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
 
       {orders.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
+        <Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 }, textAlign: 'center' }}>
           <Typography variant="h6" sx={{ mb: 1.5 }}>
             Aún no tienes compras registradas en tu cuenta
           </Typography>
@@ -84,19 +86,23 @@ export function MyOrdersPage() {
       ) : (
         <Stack spacing={2}>
           {orders.map((order) => (
-            <Paper key={order.id_venta} variant="outlined" sx={{ p: 3 }}>
+            <Paper key={order.id_venta} variant="outlined" sx={{ p: { xs: 2.25, sm: 3 } }}>
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
                 justifyContent="space-between"
                 alignItems={{ sm: 'center' }}
-                spacing={1}
+                spacing={1.25}
                 sx={{ mb: 1.5 }}
               >
                 <Typography variant="h6" fontWeight={700}>
                   {order.codigo_orden}
                 </Typography>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Chip label={order.estado} color="secondary" size="small" />
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                  <Chip
+                    label={order.estado}
+                    color={getOrderStatusChipColor(order.estado)}
+                    size="small"
+                  />
                   <Button
                     size="small"
                     variant="outlined"

@@ -44,7 +44,7 @@ export function AccountProfilePage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      navigate('/login?redirect=/mi-cuenta');
+      navigate('/login');
       return;
     }
     setNombre(user.nombre || '');

@@ -194,6 +194,7 @@ export interface Order {
   total: number;
   metodo_pago: string;
   estado: string;
+  stock_descontado?: boolean;
   fecha_venta: string;
   payphone_payment_url?: string | null;
   detalles: OrderDetail[];

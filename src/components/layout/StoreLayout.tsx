@@ -7,9 +7,16 @@ import { FloatingWhatsappButton } from './FloatingWhatsappButton';
 
 export function StoreLayout() {
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        overflowX: 'clip',
+      }}
+    >
       <StoreNavbar />
-      <Box component="main" sx={{ flex: 1 }}>
+      <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
         <Outlet />
       </Box>
       <Footer />

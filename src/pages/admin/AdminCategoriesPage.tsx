@@ -62,7 +62,12 @@ export function AdminCategoriesPage() {
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        justifyContent="space-between"
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        spacing={2}
+      >
         <Box>
           <Typography variant="h3">Categorías</Typography>
           <Typography variant="body2" color="text.secondary">
