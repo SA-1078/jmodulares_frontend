@@ -21,6 +21,38 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
+const PUBLIC_401_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/logout',
+  '/auth/change-password',
+  '/auth/reset-password',
+];
+
+http.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    const axiosErr = error as {
+      response?: { status?: number };
+      config?: { url?: string };
+    };
+    const status = axiosErr?.response?.status;
+    const reqUrl = axiosErr?.config?.url || '';
+    const isIgnoredAuthEndpoint = PUBLIC_401_ENDPOINTS.some((ep) =>
+      reqUrl.includes(ep),
+    );
+    if (
+      status === 401 &&
+      !isIgnoredAuthEndpoint &&
+      localStorage.getItem('jm_token')
+    ) {
+      localStorage.removeItem('jm_token');
+      window.dispatchEvent(new Event('jm:unauthorized'));
+    }
+    return Promise.reject(error);
+  },
+);
+
 export function unwrapData<T>(responseData: { data?: T } | T): T {
   if (
     responseData &&

@@ -23,7 +23,11 @@ export async function changePasswordApi(payload: {
   currentPassword: string;
   newPassword: string;
 }): Promise<void> {
-  await http.put('/auth/change-password', payload);
+  const res = await http.put('/auth/change-password', payload);
+  const data = unwrapData<{ access_token?: string } | null>(res.data);
+  if (data?.access_token) {
+    localStorage.setItem('jm_token', data.access_token);
+  }
 }
 
 export async function forgotPasswordApi(email: string): Promise<string> {

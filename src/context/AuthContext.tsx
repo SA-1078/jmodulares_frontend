@@ -35,6 +35,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(Boolean(token));
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      localStorage.removeItem('jm_token');
+      setToken(null);
+      setUser(null);
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === 'jm_token') {
+        setToken(event.newValue);
+        if (!event.newValue) setUser(null);
+      }
+    };
+    window.addEventListener('jm:unauthorized', handleUnauthorized);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('jm:unauthorized', handleUnauthorized);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -83,9 +103,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
+    const activeToken = token || localStorage.getItem('jm_token');
     localStorage.removeItem('jm_token');
     setToken(null);
     setUser(null);
+    if (activeToken) {
+      void http
+        .post(
+          '/auth/logout',
+          {},
+          { headers: { Authorization: `Bearer ${activeToken}` } },
+        )
+        .catch(() => {});
+    }
   }
 
   async function refreshUser() {
