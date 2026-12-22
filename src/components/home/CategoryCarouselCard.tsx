@@ -76,7 +76,7 @@ export function CategoryCarouselCard({
         >
           <Chip
             size="small"
-            label={`${category.totalProductos ?? 0} modelos`}
+            label={`${category.totalProductos ?? 0} ${category.totalProductos === 1 ? 'modelo' : 'modelos'}`}
             sx={{
               bgcolor: 'rgba(44, 26, 20, 0.78)',
               color: '#FAF5EC',

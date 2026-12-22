@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Container } from '@mui/material';
 import { fetchCategories, fetchProducts } from '../../api/catalog.api';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { HeroSplitBanner } from '../../components/home/HeroSplitBanner';
@@ -6,6 +7,8 @@ import { FeaturedChairsSection } from '../../components/home/FeaturedChairsSecti
 import { EditorialSpotlightBanner } from '../../components/home/EditorialSpotlightBanner';
 import { CategoryBentoSection } from '../../components/home/CategoryBentoSection';
 import { CorporateVolumeBanner } from '../../components/home/CorporateVolumeBanner';
+import { GuideBanner } from '../../components/home/GuideBanner';
+import { RecentlyViewed } from '../../components/product/RecentlyViewed';
 import type { Category, Product } from '../../types/models';
 
 export function HomePage() {
@@ -28,8 +31,12 @@ export function HomePage() {
 
       <HeroSplitBanner />
       <FeaturedChairsSection products={featured} />
+      <GuideBanner />
       <EditorialSpotlightBanner products={featured} />
       <CategoryBentoSection categories={categories} />
+      <Container maxWidth="lg" sx={{ mb: 6 }}>
+        <RecentlyViewed />
+      </Container>
       <CorporateVolumeBanner />
     </>
   );

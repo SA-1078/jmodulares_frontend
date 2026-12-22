@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -28,6 +29,7 @@ import {
   fetchAllShippingZonesApi,
   updateShippingZoneApi,
 } from '../../api/admin-entities.api';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminShippingZonesCard() {
   const [zones, setZones] = useState<ShippingZone[]>([]);
@@ -39,16 +41,19 @@ export function AdminShippingZonesCard() {
   const [recargoKg, setRecargoKg] = useState('0');
   const [dias, setDias] = useState('24 a 48 horas');
   const [activo, setActivo] = useState(true);
+  const { error, busy, run, clearError } = useAdminAction();
 
   const load = async () => {
     setZones(await fetchAllShippingZonesApi());
   };
+  const reload = () => load().catch(() => {});
 
   useEffect(() => {
     void load().catch(() => {});
   }, []);
 
   const openDialog = (zone: ShippingZone | null) => {
+    clearError();
     setEditing(zone);
     if (zone) {
       setProvincia(zone.provincia);
@@ -68,6 +73,11 @@ export function AdminShippingZonesCard() {
     setOpen(true);
   };
 
+  const closeDialog = () => {
+    clearError();
+    setOpen(false);
+  };
+
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     const payload = {
@@ -78,18 +88,32 @@ export function AdminShippingZonesCard() {
       dias_entrega_estimados: dias,
       activo,
     };
-    if (editing) {
-      await updateShippingZoneApi(editing.id_zona, payload);
-    } else {
-      await createShippingZoneApi(payload);
-    }
+    const saved = await run(
+      () =>
+        editing
+          ? updateShippingZoneApi(editing.id_zona, payload)
+          : createShippingZoneApi(payload),
+      'No se pudo guardar la zona de envío.',
+    );
+    if (!saved) return;
     setOpen(false);
-    await load();
+    await reload();
   };
 
   const toggleActive = async (z: ShippingZone) => {
-    await updateShippingZoneApi(z.id_zona, { activo: !z.activo });
-    await load();
+    await run(
+      () => updateShippingZoneApi(z.id_zona, { activo: !z.activo }),
+      'No se pudo cambiar el estado de la zona.',
+    );
+    await reload();
+  };
+
+  const handleDelete = async (z: ShippingZone) => {
+    await run(
+      () => deleteShippingZoneApi(z.id_zona),
+      'No se pudo eliminar la zona de envío.',
+    );
+    await reload();
   };
 
   return (
@@ -106,6 +130,12 @@ export function AdminShippingZonesCard() {
           Nueva zona
         </Button>
       </Stack>
+
+      {error && !open && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       <Stack spacing={1.2}>
         {zones.map((z) => (
@@ -146,7 +176,7 @@ export function AdminShippingZonesCard() {
               <IconButton
                 size="small"
                 color="error"
-                onClick={() => void deleteShippingZoneApi(z.id_zona).then(load)}
+                onClick={() => void handleDelete(z)}
               >
                 <DeleteOutlineIcon fontSize="small" />
               </IconButton>
@@ -155,7 +185,7 @@ export function AdminShippingZonesCard() {
         ))}
       </Stack>
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog open={open} onClose={closeDialog} maxWidth="sm" fullWidth>
         <Box component="form" onSubmit={handleSave}>
           <DialogTitle>
             {editing ? 'Editar Zona de Envío' : 'Nueva Zona de Envío'}
@@ -167,6 +197,7 @@ export function AdminShippingZonesCard() {
                   fullWidth
                   required
                   label="Provincia"
+                  slotProps={{ htmlInput: { maxLength: 100 } }}
                   value={provincia}
                   onChange={(e) => setProvincia(e.target.value)}
                 />
@@ -176,6 +207,7 @@ export function AdminShippingZonesCard() {
                   fullWidth
                   required
                   label="Ciudad"
+                  slotProps={{ htmlInput: { maxLength: 100 } }}
                   value={ciudad}
                   onChange={(e) => setCiudad(e.target.value)}
                 />
@@ -203,6 +235,7 @@ export function AdminShippingZonesCard() {
                 <TextField
                   fullWidth
                   label="Tiempo estimado de entrega"
+                  slotProps={{ htmlInput: { maxLength: 80 } }}
                   value={dias}
                   onChange={(e) => setDias(e.target.value)}
                 />
@@ -221,9 +254,10 @@ export function AdminShippingZonesCard() {
               </Grid>
             </Grid>
           </DialogContent>
+          {error && <Alert severity="error">{error}</Alert>}
           <DialogActions sx={{ p: 2 }}>
-            <Button onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button type="submit" variant="contained" color="secondary">
+            <Button onClick={closeDialog}>Cancelar</Button>
+            <Button type="submit" variant="contained" color="secondary" disabled={busy}>
               Guardar zona
             </Button>
           </DialogActions>

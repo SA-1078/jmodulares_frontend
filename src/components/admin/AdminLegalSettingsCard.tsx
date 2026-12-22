@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { updateStoreConfigApi } from '../../api/admin.api';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminLegalSettingsCard() {
   const { config, refreshConfig } = useStoreConfig();
@@ -17,6 +18,7 @@ export function AdminLegalSettingsCard() {
   const [privacidad, setPrivacidad] = useState('');
   const [garantia, setGarantia] = useState('');
   const [saved, setSaved] = useState(false);
+  const { error, busy, run } = useAdminAction();
 
   useEffect(() => {
     setTerminos(config.politicas_legales?.terminos_condiciones || '');
@@ -27,13 +29,18 @@ export function AdminLegalSettingsCard() {
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setSaved(false);
-    await updateStoreConfigApi({
+    const payload = {
       politicas_legales: {
         terminos_condiciones: terminos.trim(),
         politica_privacidad: privacidad.trim(),
         garantia_devoluciones: garantia.trim(),
       },
-    });
+    };
+    const ok = await run(
+      () => updateStoreConfigApi(payload),
+      'No se pudieron guardar las políticas legales.',
+    );
+    if (!ok) return;
     await refreshConfig();
     setSaved(true);
   };
@@ -77,8 +84,9 @@ export function AdminLegalSettingsCard() {
             value={garantia}
             onChange={(e) => setGarantia(e.target.value)}
           />
+          {error && <Alert severity="error">{error}</Alert>}
           <Box>
-            <Button type="submit" variant="contained" color="secondary">
+            <Button type="submit" variant="contained" color="secondary" disabled={busy}>
               Guardar políticas legales
             </Button>
           </Box>

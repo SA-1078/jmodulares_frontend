@@ -16,6 +16,11 @@ import { updateStoreConfigApi } from '../../api/admin.api';
 import { uploadProductImage } from '../../api/catalog.api';
 import { ShippingCouponsSection } from '../../components/admin/ShippingCouponsSection';
 import { AdminLegalSettingsCard } from '../../components/admin/AdminLegalSettingsCard';
+import {
+  IMAGE_ACCEPT,
+  IMAGE_UPLOAD_ERROR,
+  useAdminAction,
+} from '../../hooks/useAdminAction';
 
 export function AdminSettingsPage() {
   const { config, refreshConfig } = useStoreConfig();
@@ -48,6 +53,7 @@ export function AdminSettingsPage() {
 
   const [uploading, setUploading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { error, busy, run } = useAdminAction();
 
   useEffect(() => {
     setNombreTienda(config.nombre_tienda || '');
@@ -81,18 +87,21 @@ export function AdminSettingsPage() {
   const handleHeroUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const input = e.target;
+    setSaved(false);
     setUploading(true);
-    try {
-      setHeroImg(await uploadProductImage(file));
-    } finally {
-      setUploading(false);
-    }
+    await run(
+      async () => setHeroImg(await uploadProductImage(file)),
+      IMAGE_UPLOAD_ERROR,
+    );
+    setUploading(false);
+    input.value = '';
   };
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setSaved(false);
-    await updateStoreConfigApi({
+    const payload = {
       nombre_tienda: nombreTienda,
       slogan,
       cintillo_superior: cintillo,
@@ -117,7 +126,12 @@ export function AdminSettingsPage() {
         ruc_cedula: rucCedula,
       },
       redes_sociales: { instagram, facebook, tiktok },
-    });
+    };
+    const ok = await run(
+      () => updateStoreConfigApi(payload),
+      'No se pudo guardar la configuración.',
+    );
+    if (!ok) return;
     await refreshConfig();
     setSaved(true);
   };
@@ -138,13 +152,13 @@ export function AdminSettingsPage() {
         <Box component="form" onSubmit={handleSave}>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField fullWidth label="Nombre de tienda" value={nombreTienda} onChange={(e) => setNombreTienda(e.target.value)} />
+              <TextField fullWidth label="Nombre de tienda" slotProps={{ htmlInput: { maxLength: 120 } }} value={nombreTienda} onChange={(e) => setNombreTienda(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 8 }}>
-              <TextField fullWidth label="Slogan" value={slogan} onChange={(e) => setSlogan(e.target.value)} />
+              <TextField fullWidth label="Slogan" slotProps={{ htmlInput: { maxLength: 250 } }} value={slogan} onChange={(e) => setSlogan(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TextField fullWidth label="Cintillo promocional superior" value={cintillo} onChange={(e) => setCintillo(e.target.value)} />
+              <TextField fullWidth label="Cintillo promocional superior" slotProps={{ htmlInput: { maxLength: 250 } }} value={cintillo} onChange={(e) => setCintillo(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
@@ -156,13 +170,13 @@ export function AdminSettingsPage() {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField fullWidth label="Correo de contacto" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <TextField fullWidth label="Correo de contacto" slotProps={{ htmlInput: { maxLength: 150 } }} value={email} onChange={(e) => setEmail(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <TextField fullWidth label="Horario de atención" value={horario} onChange={(e) => setHorario(e.target.value)} />
+              <TextField fullWidth label="Horario de atención" slotProps={{ htmlInput: { maxLength: 150 } }} value={horario} onChange={(e) => setHorario(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField fullWidth label="Dirección del local" value={direccion} onChange={(e) => setDireccion(e.target.value)} />
+              <TextField fullWidth label="Dirección del local" slotProps={{ htmlInput: { maxLength: 250 } }} value={direccion} onChange={(e) => setDireccion(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 6, sm: 3 }}>
               <TextField fullWidth type="number" label="IVA (%)" value={iva} onChange={(e) => setIva(e.target.value)} />
@@ -189,7 +203,7 @@ export function AdminSettingsPage() {
             <Grid size={{ xs: 12, sm: 4 }}>
               <Button component="label" variant="outlined" fullWidth startIcon={<CloudUploadOutlinedIcon />} disabled={uploading} sx={{ height: 56 }}>
                 {uploading ? 'Subiendo...' : 'Subir imagen Hero'}
-                <input type="file" hidden accept="image/*" onChange={handleHeroUpload} />
+                <input type="file" hidden accept={IMAGE_ACCEPT} onChange={handleHeroUpload} />
               </Button>
             </Grid>
             <Grid size={{ xs: 6 }}>
@@ -227,7 +241,12 @@ export function AdminSettingsPage() {
               <TextField fullWidth label="TikTok URL" value={tiktok} onChange={(e) => setTiktok(e.target.value)} />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <Button type="submit" variant="contained" color="secondary" size="large">
+              {error && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
+              <Button type="submit" variant="contained" color="secondary" size="large" disabled={busy}>
                 Guardar configuración completa
               </Button>
             </Grid>

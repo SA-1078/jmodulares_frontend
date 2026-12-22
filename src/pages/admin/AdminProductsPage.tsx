@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Alert,
   Button,
   Chip,
   IconButton,
@@ -23,13 +24,16 @@ import {
   deleteProductApi,
   updateProductApi,
 } from '../../api/admin.api';
-import { ProductFormDialog } from '../../components/admin/ProductFormDialog';
+import { ProductFormDialog } from '../../components/admin/product-form/ProductFormDialog';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [reloadError, setReloadError] = useState('');
+  const { error, run } = useAdminAction();
 
   const loadData = async () => {
     const [prodRes, cats] = await Promise.all([
@@ -53,12 +57,23 @@ export function AdminProductsPage() {
     } else {
       await createProductApi(payload);
     }
-    await loadData();
+    // Ya se guardó: si falla la recarga, reenviar repetiría el ajuste de stock.
+    try {
+      await loadData();
+      setReloadError('');
+    } catch {
+      setReloadError(
+        'La silla se guardó, pero no se pudo recargar la lista. Recarga la página antes de seguir editando.',
+      );
+    }
   };
 
   const handleDelete = async (id: number) => {
-    await deleteProductApi(id);
-    await loadData();
+    const ok = await run(
+      () => deleteProductApi(id),
+      'No se pudo eliminar la silla.',
+    );
+    if (ok) await loadData().catch(() => {});
   };
 
   return (
@@ -82,6 +97,9 @@ export function AdminProductsPage() {
           Nueva silla
         </Button>
       </Stack>
+
+      {error && <Alert severity="error">{error}</Alert>}
+      {reloadError && <Alert severity="warning">{reloadError}</Alert>}
 
       <Paper variant="outlined">
         <TableContainer>

@@ -103,7 +103,7 @@ export function EditorialSpotlightBanner({
 
             <Button
               component={RouterLink}
-              to="/contacto"
+              to="/empresas"
               variant="contained"
               size="large"
               endIcon={<ArrowForwardIcon />}

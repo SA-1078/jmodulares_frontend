@@ -6,9 +6,6 @@ import {
   Divider,
   IconButton,
   List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
   Popover,
   Stack,
   Typography,
@@ -22,6 +19,7 @@ import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlin
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '../../types/models';
+import { UserMenuItem } from './UserMenuItem';
 
 interface NavbarUserMenuProps {
   user: User;
@@ -164,142 +162,67 @@ export function NavbarUserMenu({
 
         <List sx={{ py: 0.75 }}>
           {isAdminOrStaff && (
-            <ListItemButton
+            <UserMenuItem
+              icon={<AdminPanelSettingsOutlinedIcon fontSize="small" />}
+              label="Panel Administrativo"
+              iconColor="#E3B46F"
+              textColor="#E3B46F"
+              bold
               onClick={() => goTo('/admin')}
-              sx={{
-                px: 2.25,
-                py: 1.1,
-                '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 36, color: '#E3B46F' }}>
-                <AdminPanelSettingsOutlinedIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText
-                primary="Panel Administrativo"
-                primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 600, color: '#E3B46F' }}
-              />
-            </ListItemButton>
+            />
           )}
-
-          <ListItemButton
+          <UserMenuItem
+            icon={<PersonOutlineOutlinedIcon fontSize="small" />}
+            label="Mi cuenta"
             onClick={() => goTo('/mi-cuenta')}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'rgba(250, 245, 236, 0.85)' }}>
-              <PersonOutlineOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Mi cuenta"
-              primaryTypographyProps={{ fontSize: '0.9rem' }}
-            />
-          </ListItemButton>
-
-          <ListItemButton
+          />
+          <UserMenuItem
+            icon={<ReceiptLongOutlinedIcon fontSize="small" />}
+            label="Mis pedidos"
             onClick={() => goTo('/mis-pedidos')}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'rgba(250, 245, 236, 0.85)' }}>
-              <ReceiptLongOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Mis pedidos"
-              primaryTypographyProps={{ fontSize: '0.9rem' }}
-            />
-          </ListItemButton>
-
-          <ListItemButton
+          />
+          <UserMenuItem
+            icon={<ShoppingCartOutlinedIcon fontSize="small" />}
+            label="Mi carrito"
             onClick={() => {
               close();
               onOpenCart();
             }}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-            }}
           >
-            <ListItemIcon sx={{ minWidth: 36, color: 'rgba(250, 245, 236, 0.85)' }}>
-              <ShoppingCartOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Mi carrito"
-              primaryTypographyProps={{ fontSize: '0.9rem' }}
-            />
             <Typography
               variant="caption"
               sx={{ color: '#F3C8A8', fontWeight: 700 }}
             >
               {cartCount}
             </Typography>
-          </ListItemButton>
-
-          <ListItemButton
+          </UserMenuItem>
+          <UserMenuItem
+            icon={<LocalShippingOutlinedIcon fontSize="small" />}
+            label="Rastrear pedido"
             onClick={() => goTo('/rastrear')}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'rgba(250, 245, 236, 0.85)' }}>
-              <LocalShippingOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Rastrear pedido"
-              primaryTypographyProps={{ fontSize: '0.9rem' }}
-            />
-          </ListItemButton>
-
-          <ListItemButton
-            onClick={() => goTo('/contacto')}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(250, 245, 236, 0.08)' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'rgba(250, 245, 236, 0.85)' }}>
-              <BusinessCenterOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Cotización empresas"
-              primaryTypographyProps={{ fontSize: '0.9rem' }}
-            />
-          </ListItemButton>
+          />
+          <UserMenuItem
+            icon={<BusinessCenterOutlinedIcon fontSize="small" />}
+            label="Cotización empresas"
+            onClick={() => goTo('/empresas')}
+          />
         </List>
 
         <Divider sx={{ borderColor: 'rgba(250, 245, 236, 0.1)' }} />
 
         <List sx={{ py: 0.75 }}>
-          <ListItemButton
+          <UserMenuItem
+            icon={<LogoutOutlinedIcon fontSize="small" />}
+            label="Cerrar sesión"
+            iconColor="#F2946B"
+            hoverColor="rgba(217, 107, 67, 0.16)"
+            bold
             onClick={() => {
               close();
               onLogout();
               navigate('/');
             }}
-            sx={{
-              px: 2.25,
-              py: 1.1,
-              '&:hover': { bgcolor: 'rgba(217, 107, 67, 0.16)' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: '#F2946B' }}>
-              <LogoutOutlinedIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Cerrar sesión"
-              primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 600 }}
-            />
-          </ListItemButton>
+          />
         </List>
       </Popover>
     </>

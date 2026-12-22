@@ -1,3 +1,4 @@
+import type { CatalogFacets } from '../types/catalog';
 import { http, unwrapData } from './http';
 import {
   Category,
@@ -8,6 +9,8 @@ import {
 } from '../types/models';
 
 export interface ProductQueryParams {
+  /** Ids separados por comas. */
+  ids?: string;
   page?: number;
   limit?: number;
   search?: string;
@@ -71,4 +74,13 @@ export async function uploadProductImage(file: File): Promise<string> {
   });
   const data = unwrapData<{ url: string }>(res.data);
   return data.url;
+}
+
+export async function fetchCatalogFacets(
+  categoriaSlug: string,
+): Promise<CatalogFacets> {
+  const res = await http.get('/products/filters', {
+    params: categoriaSlug ? { categoriaSlug } : {},
+  });
+  return unwrapData<CatalogFacets>(res.data);
 }

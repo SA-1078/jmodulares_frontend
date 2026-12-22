@@ -5,15 +5,18 @@ import {
   Button,
   Container,
   Grid2 as Grid,
+  Link,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { createLeadApi } from '../../api/admin.api';
+import { Link as RouterLink } from 'react-router-dom';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { SeoHead } from '../../components/seo/SeoHead';
+import { useLeadSubmit } from '../../hooks/useLeadSubmit';
+import { buildWhatsappLink } from '../../utils/whatsapp';
 
 export function ContactPage() {
   const { config } = useStoreConfig();
@@ -21,47 +24,48 @@ export function ContactPage() {
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
   const [mensaje, setMensaje] = useState('');
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
-
-  const cleanWa = (config.whatsapp_numero || '').replace(/\D/g, '');
+  const { sending, done, error, submit } = useLeadSubmit();
+  const whatsappHref = buildWhatsappLink(
+    config.whatsapp_numero,
+    'Hola, tengo una consulta.',
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSending(true);
-    setError('');
-    try {
-      await createLeadApi({ nombre, email, telefono, mensaje });
-      setDone(true);
-      setNombre('');
-      setEmail('');
-      setTelefono('');
-      setMensaje('');
-    } catch {
-      setError('No pudimos enviar tu solicitud. Escríbenos directo por WhatsApp.');
-    } finally {
-      setSending(false);
-    }
+    if (!(await submit({ nombre, email, telefono, mensaje }))) return;
+    setNombre('');
+    setEmail('');
+    setTelefono('');
+    setMensaje('');
   };
 
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
       <SeoHead
-        title="Ventas Corporativas y Contacto | JModulares"
-        description="Cotiza sillas ergonómicas y ejecutivas por volumen para tu oficina o empresa en Ecuador."
+        title="Contacto | JModulares"
+        description="Escríbenos o visítanos: te ayudamos a elegir tu silla y resolvemos dudas sobre tu pedido."
       />
 
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 5 }}>
-          <Typography variant="overline" color="secondary.main" fontWeight={800}>
-            VENTAS CORPORATIVAS Y ASESORÍA
-          </Typography>
-          <Typography variant="h2" sx={{ my: 1.5 }}>
-            Equipamos tu oficina
+          <Typography
+            variant="h2"
+            component="h1"
+            sx={{ mb: 1.5, fontSize: { xs: '2.25rem', md: '3rem' } }}
+          >
+            Hablemos
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Solicita descuentos especiales por compras de 10, 20 o más sillas. Emitimos comprobantes con RUC y realizamos entregas coordinadas a todo el país.
+            Te ayudamos a elegir tu silla o a resolver una duda sobre tu
+            pedido. Quizá ya esté respondida en{' '}
+            <Link component={RouterLink} to="/preguntas-frecuentes">
+              Preguntas frecuentes
+            </Link>
+            . ¿Compras para tu empresa?{' '}
+            <Link component={RouterLink} to="/empresas">
+              Pide una cotización
+            </Link>
+            .
           </Typography>
 
           <Paper sx={{ p: 3, bgcolor: '#2C1A14', color: '#FAF5EC' }}>
@@ -77,29 +81,29 @@ export function ContactPage() {
             <Typography variant="body2" sx={{ mb: 2 }}>
               Correo: {config.email_contacto}
             </Typography>
-            <Button
-              variant="contained"
-              color="success"
-              startIcon={<WhatsAppIcon />}
-              href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                'Hola, quiero solicitar una cotización corporativa de sillas.',
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Cotizar por WhatsApp ahora
-            </Button>
+            {whatsappHref && (
+              <Button
+                variant="contained"
+                color="success"
+                startIcon={<WhatsAppIcon />}
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Escribir por WhatsApp
+              </Button>
+            )}
           </Paper>
         </Grid>
 
         <Grid size={{ xs: 12, md: 7 }}>
           <Paper variant="outlined" sx={{ p: 4 }}>
             <Typography variant="h4" sx={{ mb: 2.5 }}>
-              Envíanos tu solicitud
+              Envíanos un mensaje
             </Typography>
             {done && (
               <Alert severity="success" sx={{ mb: 2 }}>
-                ¡Recibimos tu solicitud! Un asesor se comunicará contigo muy pronto.
+                Recibimos tu mensaje. Un asesor se comunicará contigo.
               </Alert>
             )}
             {error && (
@@ -110,7 +114,8 @@ export function ContactPage() {
             <Box component="form" onSubmit={handleSubmit}>
               <Stack spacing={2}>
                 <TextField
-                  label="Nombre o Empresa"
+                  label="Nombre"
+                  slotProps={{ htmlInput: { maxLength: 100 } }}
                   required
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
@@ -118,6 +123,7 @@ export function ContactPage() {
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                   <TextField
                     label="Correo electrónico"
+                    slotProps={{ htmlInput: { maxLength: 120 } }}
                     type="email"
                     required
                     fullWidth
@@ -126,6 +132,7 @@ export function ContactPage() {
                   />
                   <TextField
                     label="Teléfono / WhatsApp"
+                    slotProps={{ htmlInput: { maxLength: 20 } }}
                     required
                     fullWidth
                     value={telefono}
@@ -133,7 +140,7 @@ export function ContactPage() {
                   />
                 </Stack>
                 <TextField
-                  label="¿Cuántas sillas necesitas y para qué ciudad?"
+                  label="¿En qué te ayudamos?"
                   multiline
                   rows={4}
                   required
@@ -148,7 +155,7 @@ export function ContactPage() {
                     size="large"
                     disabled={sending}
                   >
-                    {sending ? 'Enviando...' : 'Enviar solicitud'}
+                    {sending ? 'Enviando...' : 'Enviar mensaje'}
                   </Button>
                 </Box>
               </Stack>

@@ -46,7 +46,9 @@ export function CheckoutDeliveryStep({ value, zones, onChange, onNext }: Props) 
 
   const canContinue =
     value.tipo_entrega === 'RETIRO_LOCAL' ||
-    (Boolean(value.ciudad) && Boolean(value.direccion_entrega.trim()));
+    (Boolean(value.id_zona_envio) &&
+      Boolean(value.ciudad) &&
+      Boolean(value.direccion_entrega.trim()));
 
   return (
     <Stack spacing={3}>

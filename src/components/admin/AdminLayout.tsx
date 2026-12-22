@@ -23,18 +23,19 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import ReviewsOutlinedIcon from '@mui/icons-material/ReviewsOutlined';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import ContactsOutlinedIcon from '@mui/icons-material/ContactsOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import {
   Link as RouterLink,
   Navigate,
-  Outlet,
   useLocation,
   useNavigate,
 } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { DISPLAY_FONT } from '../../theme/theme';
+import { PageOutlet } from '../layout/PageOutlet';
 
 const ADMIN_ITEMS = [
   { label: 'Resumen', to: '/admin', icon: <DashboardOutlinedIcon /> },
@@ -45,6 +46,7 @@ const ADMIN_ITEMS = [
   { label: 'Reseñas', to: '/admin/resenas', icon: <ReviewsOutlinedIcon /> },
   { label: 'Usuarios', to: '/admin/usuarios', icon: <PeopleOutlineIcon /> },
   { label: 'Config., Envíos y Cupones', to: '/admin/configuracion', icon: <SettingsOutlinedIcon /> },
+  { label: 'Preguntas frecuentes', to: '/admin/preguntas', icon: <HelpOutlineIcon /> },
   { label: 'Leads CRM', to: '/admin/leads', icon: <ContactsOutlinedIcon /> },
 ];
 
@@ -217,7 +219,7 @@ export function AdminLayout() {
       </Drawer>
 
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: { xs: 2, md: 4 } }}>
-        <Outlet />
+        <PageOutlet />
       </Box>
     </Box>
   );

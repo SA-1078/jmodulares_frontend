@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Box,
@@ -6,6 +6,7 @@ import {
   CircularProgress,
   Container,
   Grid2 as Grid,
+  Link,
   Paper,
   Stack,
   Step,
@@ -15,48 +16,41 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import {
-  CheckoutAuthRequired,
-  CheckoutCompletedCard,
-} from '../../components/checkout/CheckoutStatusCard';
+import { Link as RouterLink } from 'react-router-dom';
+import { CheckoutAuthRequired } from '../../components/checkout/CheckoutAuthRequired';
+import { CheckoutCompletedCard } from '../../components/checkout/CheckoutCompletedCard';
+import { CheckoutPayphoneCard } from '../../components/checkout/CheckoutPayphoneCard';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStoreConfig } from '../../context/StoreConfigContext';
-import { ShippingZone } from '../../types/models';
+import type { Order } from '../../types/models';
 import {
-  calculateShippingApi,
   createOrderApi,
-  createPayphoneLinkApi,
   createWhatsappOrderApi,
-  fetchShippingZones,
 } from '../../api/orders.api';
-import {
-  CheckoutDeliveryStep,
-  DeliveryFormState,
-} from '../../components/checkout/CheckoutDeliveryStep';
-import {
-  CheckoutCustomerStep,
-  CustomerFormState,
-} from '../../components/checkout/CheckoutCustomerStep';
+import { CheckoutDeliveryStep } from '../../components/checkout/CheckoutDeliveryStep';
+import { CheckoutCustomerStep } from '../../components/checkout/CheckoutCustomerStep';
 import { CheckoutPaymentStep } from '../../components/checkout/CheckoutPaymentStep';
 import { OrderSummarySidebar } from '../../components/checkout/OrderSummarySidebar';
 import { SeoHead } from '../../components/seo/SeoHead';
+import { useCheckoutForm } from '../../hooks/useCheckoutForm';
+import { useShippingQuote } from '../../hooks/useShippingQuote';
+import { usePayphonePayment } from '../../hooks/usePayphonePayment';
 import { getApiErrorMessage } from '../../api/http';
+import { getCartWeightKg } from '../../utils/shipping';
 
 const STEPS = ['Entrega', 'Tus datos', 'Pago'];
 
 export function CheckoutPage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const navigate = useNavigate();
   const { items, subtotal, clearCart } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { config } = useStoreConfig();
+  const { zones, zonesError, zone, delivery, setDelivery, customer, setCustomer } =
+    useCheckoutForm(user);
 
   const [step, setStep] = useState(0);
-  const [zones, setZones] = useState<ShippingZone[]>([]);
-  const [shippingCost, setShippingCost] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<
     'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA'
   >('PAYPHONE');
@@ -69,80 +63,19 @@ export function CheckoutPage() {
   const [completedInfo, setCompletedInfo] = useState<{
     codigo_orden: string;
     whatsappUrl?: string;
-    metodo: string;
+    transferTotal?: number;
   } | null>(null);
 
-  const [delivery, setDelivery] = useState<DeliveryFormState>({
-    tipo_entrega: 'RETIRO_LOCAL',
-    id_zona_envio: '',
-    provincia: '',
-    ciudad: '',
-    direccion_entrega: '',
-    referencia_direccion: '',
-    fecha_entrega_preferida: '',
-    horario_entrega: 'Mañana (09:00 - 13:00)',
-    notas_pedido: '',
+  const { paying, payError, pay } = usePayphonePayment();
+  const [payphoneOrder, setPayphoneOrder] = useState<Order | null>(null);
+
+  const shippingCost = useShippingQuote({
+    tipoEntrega: delivery.tipo_entrega,
+    zone,
+    subtotalNeto: Math.max(subtotal - (appliedCoupon?.descuento || 0), 0),
+    pesoKg: getCartWeightKg(items),
+    envioGratisDesde: Number(config.envio_gratis_desde || 0),
   });
-
-  const [customer, setCustomer] = useState<CustomerFormState>({
-    cliente_nombre: user?.nombre || '',
-    cliente_email: user?.email || '',
-    cliente_telefono: user?.telefono || '',
-    cliente_tipo_id: 'CEDULA',
-    cliente_identificacion: '',
-    cliente_razon_social: '',
-  });
-
-  useEffect(() => {
-    void fetchShippingZones().then(setZones);
-  }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    setCustomer((prev) => ({
-      ...prev,
-      cliente_nombre: prev.cliente_nombre || user.nombre,
-      cliente_email: prev.cliente_email || user.email,
-      cliente_telefono: prev.cliente_telefono || user.telefono,
-      cliente_tipo_id: prev.cliente_identificacion
-        ? prev.cliente_tipo_id
-        : user.tipo_identificacion || 'CEDULA',
-      cliente_identificacion:
-        prev.cliente_identificacion || user.identificacion || '',
-      cliente_razon_social:
-        prev.cliente_razon_social || user.razon_social || '',
-    }));
-    setDelivery((prev) => ({
-      ...prev,
-      provincia: prev.provincia || user.provincia || '',
-      ciudad: prev.ciudad || user.ciudad || '',
-      direccion_entrega: prev.direccion_entrega || user.direccion_entrega || '',
-    }));
-  }, [user]);
-
-  useEffect(() => {
-    if (delivery.tipo_entrega === 'RETIRO_LOCAL') {
-      setShippingCost(0);
-      return;
-    }
-    const baseNet = Math.max(subtotal - (appliedCoupon?.descuento || 0), 0);
-    if (delivery.id_zona_envio) {
-      void calculateShippingApi({
-        tipo_entrega: 'DOMICILIO',
-        id_zona: Number(delivery.id_zona_envio),
-        subtotal: baseNet,
-      })
-        .then((res) => setShippingCost(res.costo_envio))
-        .catch(() => {
-          const z = zones.find((x) => x.id_zona === delivery.id_zona_envio);
-          setShippingCost(
-            baseNet >= Number(config.envio_gratis_desde || 150)
-              ? 0
-              : Number(z?.tarifa_base || 12),
-          );
-        });
-    }
-  }, [delivery.tipo_entrega, delivery.id_zona_envio, subtotal, appliedCoupon, zones, config.envio_gratis_desde]);
 
   const handleSubmit = async () => {
     setSubmitting(true);
@@ -175,24 +108,20 @@ export function CheckoutPage() {
         setCompletedInfo({
           codigo_orden: res.order.codigo_orden,
           whatsappUrl: res.whatsappUrl,
-          metodo: 'WHATSAPP',
         });
         window.open(res.whatsappUrl, '_blank');
       } else if (paymentMethod === 'PAYPHONE') {
         const order = await createOrderApi(payload);
-        const pay = await createPayphoneLinkApi({ id_venta: order.id_venta });
+        // Desde aquí el pedido existe: un fallo del enlace no debe crear otro.
+        setPayphoneOrder(order);
         clearCart();
-        if (pay.paymentUrl.startsWith(window.location.origin)) {
-          navigate(pay.paymentUrl.replace(window.location.origin, ''));
-        } else {
-          window.location.href = pay.paymentUrl;
-        }
+        await pay(order.id_venta);
       } else {
         const order = await createOrderApi(payload);
         clearCart();
         setCompletedInfo({
           codigo_orden: order.codigo_orden,
-          metodo: 'TRANSFERENCIA',
+          transferTotal: Number(order.total),
         });
       }
     } catch (err: unknown) {
@@ -224,6 +153,18 @@ export function CheckoutPage() {
       <CheckoutCompletedCard
         codigoOrden={completedInfo.codigo_orden}
         whatsappUrl={completedInfo.whatsappUrl}
+        transferTotal={completedInfo.transferTotal}
+      />
+    );
+  }
+
+  if (payphoneOrder) {
+    return (
+      <CheckoutPayphoneCard
+        codigoOrden={payphoneOrder.codigo_orden}
+        loading={paying}
+        error={payError}
+        onRetry={() => void pay(payphoneOrder.id_venta)}
       />
     );
   }
@@ -237,6 +178,12 @@ export function CheckoutPage() {
         <Button component={RouterLink} to="/tienda" variant="contained" color="secondary">
           Explorar sillas
         </Button>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
+          ¿Dejaste un pago a medias?{' '}
+          <Link component={RouterLink} to="/mis-pedidos">
+            Complétalo desde Mis pedidos
+          </Link>
+        </Typography>
       </Container>
     );
   }
@@ -271,9 +218,9 @@ export function CheckoutPage() {
         </Stepper>
       </Stack>
 
-      {error && (
+      {(error || zonesError) && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
+          {error || zonesError}
         </Alert>
       )}
 

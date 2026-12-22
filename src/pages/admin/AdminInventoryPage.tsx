@@ -15,11 +15,14 @@ import {
 } from '@mui/material';
 import { ProductVariant } from '../../types/models';
 import { fetchInventoryApi, updateInventoryApi } from '../../api/admin.api';
+import { getApiErrorMessage } from '../../api/http';
 
 export function AdminInventoryPage() {
   const [items, setItems] = useState<ProductVariant[]>([]);
   const [drafts, setDrafts] = useState<Record<number, number>>({});
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [savingId, setSavingId] = useState<number | null>(null);
 
   const load = async () => {
     const res = await fetchInventoryApi(1, 100);
@@ -35,16 +38,36 @@ export function AdminInventoryPage() {
     void load().catch(() => {});
   }, []);
 
-  const handleSave = async (variantId: number) => {
-    await updateInventoryApi(variantId, { stock_actual: drafts[variantId] });
-    setMessage('Stock actualizado correctamente.');
-    await load();
+  const handleSave = async (variant: ProductVariant) => {
+    const id = variant.id_variante;
+    setSavingId(id);
+    setMessage('');
+    setError('');
+    try {
+      const saved = await updateInventoryApi(id, {
+        stock_actual: drafts[id],
+        stock_anterior: variant.stock_actual,
+      });
+      // El stock devuelto ya descuenta las ventas ocurridas mientras se editaba.
+      setItems((prev) =>
+        prev.map((v) =>
+          v.id_variante === id ? { ...v, stock_actual: saved.stock_actual } : v,
+        ),
+      );
+      setDrafts((prev) => ({ ...prev, [id]: saved.stock_actual }));
+      setMessage(`Stock de ${variant.sku} actualizado: ${saved.stock_actual}.`);
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'No se pudo actualizar el stock.'));
+    } finally {
+      setSavingId(null);
+    }
   };
 
   return (
     <Stack spacing={3}>
       <Typography variant="h3">Control de Inventario por SKU</Typography>
       {message && <Alert severity="success">{message}</Alert>}
+      {error && <Alert severity="error">{error}</Alert>}
 
       <Paper variant="outlined">
         <TableContainer>
@@ -85,7 +108,8 @@ export function AdminInventoryPage() {
                       size="small"
                       variant="contained"
                       color="secondary"
-                      onClick={() => void handleSave(v.id_variante)}
+                      disabled={savingId !== null}
+                      onClick={() => void handleSave(v)}
                     >
                       Actualizar
                     </Button>

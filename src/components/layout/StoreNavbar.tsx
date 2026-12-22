@@ -5,12 +5,8 @@ import {
   Box,
   Button,
   Container,
-  Drawer,
   IconButton,
   Link,
-  List,
-  ListItemButton,
-  ListItemText,
   Stack,
   Toolbar,
   Typography,
@@ -18,18 +14,22 @@ import {
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { DISPLAY_FONT } from '../../theme/theme';
+import { FavoritesLink } from './FavoritesLink';
+import { MobileNavDrawer } from './MobileNavDrawer';
 import { NavbarUserMenu } from './NavbarUserMenu';
+import { PromoBanner } from './PromoBanner';
 
 const NAV_LINKS = [
   { label: 'Inicio', to: '/' },
   { label: 'Tienda', to: '/tienda' },
-  { label: 'Empresas', to: '/contacto' },
+  { label: 'Elige tu silla', to: '/elegir-silla' },
+  { label: 'Empresas', to: '/empresas' },
+  { label: 'Contacto', to: '/contacto' },
 ];
 
 export function StoreNavbar() {
@@ -129,6 +129,7 @@ export function StoreNavbar() {
             </Stack>
 
             <Stack direction="row" alignItems="center" spacing={1.5}>
+              <FavoritesLink />
               <IconButton
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Abrir carrito"
@@ -213,105 +214,21 @@ export function StoreNavbar() {
       </AppBar>
 
       {config.cintillo_superior && (
-        <Box
-          sx={{
-            bgcolor: '#B8502C',
-            color: '#FAF5EC',
-            py: 0.8,
-            px: 2,
-            textAlign: 'center',
-            fontSize: '0.82rem',
-            fontWeight: 500,
-            letterSpacing: '0.01em',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1.25}
-            justifyContent="center"
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
-          >
-            <span>{config.cintillo_superior}</span>
-            <Link
-              component={RouterLink}
-              to="/tienda"
-              underline="always"
-              sx={{
-                color: '#FFFFFF',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.4,
-              }}
-            >
-              Ver catálogo <ArrowForwardIcon sx={{ fontSize: 14 }} />
-            </Link>
-          </Stack>
-        </Box>
+        <PromoBanner text={config.cintillo_superior} />
       )}
 
-      <Drawer
-        anchor="left"
+      <MobileNavDrawer
         open={mobileOpen}
+        storeName={config.nombre_tienda || 'JModulares'}
+        links={NAV_LINKS}
+        user={user}
+        isAdminOrStaff={isAdminOrStaff}
         onClose={() => setMobileOpen(false)}
-      >
-        <Box
-          sx={{
-            width: 265,
-            p: 2.5,
-            bgcolor: '#2C1A14',
-            color: '#FAF5EC',
-            height: '100%',
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{ mb: 2, fontFamily: DISPLAY_FONT, letterSpacing: '0.06em' }}
-          >
-            {config.nombre_tienda || 'JModulares'}
-          </Typography>
-          <List>
-            {[
-              ...NAV_LINKS,
-              ...(user
-                ? [
-                    { label: 'Mi cuenta', to: '/mi-cuenta' },
-                    { label: 'Mis pedidos', to: '/mis-pedidos' },
-                    { label: 'Rastrear pedido', to: '/rastrear' },
-                  ]
-                : [
-                    { label: 'Iniciar sesión', to: '/login' },
-                    { label: 'Registrarse', to: '/login?modo=registro' },
-                  ]),
-              ...(isAdminOrStaff ? [{ label: 'Panel Admin', to: '/admin' }] : []),
-            ].map((item) => (
-              <ListItemButton
-                key={item.to}
-                component={RouterLink}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                sx={{ borderRadius: 2 }}
-              >
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            ))}
-            {user && (
-              <ListItemButton
-                onClick={() => {
-                  setMobileOpen(false);
-                  logout();
-                  navigate('/');
-                }}
-                sx={{ borderRadius: 2, color: '#F2946B' }}
-              >
-                <ListItemText primary="Cerrar sesión" />
-              </ListItemButton>
-            )}
-          </List>
-        </Box>
-      </Drawer>
+        onLogout={() => {
+          logout();
+          navigate('/');
+        }}
+      />
     </>
   );
 }

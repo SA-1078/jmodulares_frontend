@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -14,6 +15,7 @@ import {
   TextField,
 } from '@mui/material';
 import type { User } from '../../types/models';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export interface UserFormPayload {
   nombre: string;
@@ -36,8 +38,10 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
   const [telefono, setTelefono] = useState('');
   const [rol, setRol] = useState<'admin' | 'empleado' | 'cliente'>('cliente');
   const [password, setPassword] = useState('');
+  const { error, busy, run, clearError } = useAdminAction();
 
   useEffect(() => {
+    clearError();
     if (user) {
       setNombre(user.nombre);
       setEmail(user.email);
@@ -51,7 +55,7 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
       setRol('cliente');
       setPassword('');
     }
-  }, [user, open]);
+  }, [user, open, clearError]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,8 +66,11 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
       rol,
       ...(password.trim() ? { password: password.trim() } : {}),
     };
-    await onSave(payload, user?.id_usuario);
-    onClose();
+    const saved = await run(
+      () => onSave(payload, user?.id_usuario),
+      'No se pudo guardar el usuario.',
+    );
+    if (saved) onClose();
   };
 
   return (
@@ -77,6 +84,7 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
                 fullWidth
                 required
                 label="Nombre completo"
+                slotProps={{ htmlInput: { maxLength: 100 } }}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
               />
@@ -87,6 +95,7 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
                 required
                 type="email"
                 label="Correo electrónico"
+                slotProps={{ htmlInput: { maxLength: 120 } }}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -96,6 +105,7 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
                 fullWidth
                 required
                 label="Teléfono"
+                slotProps={{ htmlInput: { maxLength: 20 } }}
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
               />
@@ -129,9 +139,10 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
             </Grid>
           </Grid>
         </DialogContent>
+        {error && <Alert severity="error">{error}</Alert>}
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={onClose}>Cancelar</Button>
-          <Button type="submit" variant="contained" color="secondary">
+          <Button type="submit" variant="contained" color="secondary" disabled={busy}>
             Guardar usuario
           </Button>
         </DialogActions>

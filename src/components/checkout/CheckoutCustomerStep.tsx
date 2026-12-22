@@ -36,7 +36,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
     <Stack spacing={3}>
       <Typography variant="h4">Tus datos</Typography>
       <Typography variant="body2" color="text.secondary">
-        No necesitas crear una cuenta para comprar. Usaremos estos datos para enviarte tu comprobante y coordinar la entrega.
+        Usaremos estos datos para enviarte tu comprobante y coordinar la entrega.
       </Typography>
 
       <Grid container spacing={2}>
@@ -45,6 +45,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
             fullWidth
             required
             label="Nombres y apellidos"
+            slotProps={{ htmlInput: { maxLength: 140 } }}
             value={value.cliente_nombre}
             onChange={(e) =>
               onChange({ ...value, cliente_nombre: e.target.value })
@@ -57,6 +58,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
             required
             type="email"
             label="Correo electrónico"
+            slotProps={{ htmlInput: { maxLength: 150 } }}
             value={value.cliente_email}
             onChange={(e) =>
               onChange({ ...value, cliente_email: e.target.value })
@@ -68,6 +70,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
             fullWidth
             required
             label="Teléfono / WhatsApp"
+            slotProps={{ htmlInput: { maxLength: 30 } }}
             placeholder="0999999999"
             value={value.cliente_telefono}
             onChange={(e) =>
@@ -96,6 +99,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
           <TextField
             fullWidth
             label="Número de Cédula / RUC (opcional)"
+            slotProps={{ htmlInput: { maxLength: 30 } }}
             value={value.cliente_identificacion}
             onChange={(e) =>
               onChange({ ...value, cliente_identificacion: e.target.value })
@@ -107,6 +111,7 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
             <TextField
               fullWidth
               label="Razón Social de la Empresa"
+              slotProps={{ htmlInput: { maxLength: 160 } }}
               value={value.cliente_razon_social}
               onChange={(e) =>
                 onChange({ ...value, cliente_razon_social: e.target.value })

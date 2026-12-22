@@ -28,7 +28,7 @@ export function CorporateVolumeBanner() {
           </Typography>
           <Button
             component={RouterLink}
-            to="/contacto"
+            to="/empresas"
             variant="contained"
             color="secondary"
             endIcon={<ArrowForwardIcon />}

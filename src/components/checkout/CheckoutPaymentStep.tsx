@@ -16,6 +16,7 @@ import CreditCardIcon from '@mui/icons-material/CreditCard';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { getBankRows } from '../../utils/bankDetails';
 
 interface Props {
   paymentMethod: 'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA';
@@ -33,6 +34,7 @@ export function CheckoutPaymentStep({
   onSubmit,
 }: Props) {
   const { config } = useStoreConfig();
+  const bankRows = getBankRows(config.datos_bancarios);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const options = [
@@ -93,12 +95,14 @@ export function CheckoutPaymentStep({
         })}
       </Stack>
 
-      {paymentMethod === 'TRANSFERENCIA' && config.datos_bancarios && (
+      {paymentMethod === 'TRANSFERENCIA' && (
         <Alert severity="info">
-          <strong>{config.datos_bancarios.banco}</strong> ·{' '}
-          {config.datos_bancarios.tipo_cuenta} N°{' '}
-          {config.datos_bancarios.numero_cuenta} · Titular:{' '}
-          {config.datos_bancarios.titular}
+          {bankRows.length > 0 && (
+            <>
+              Transferirás a: {bankRows.map((r) => r.value).join(' · ')}.{' '}
+            </>
+          )}
+          Al confirmar verás el monto exacto y cómo enviarnos el comprobante.
         </Alert>
       )}
 

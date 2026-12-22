@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Alert,
   IconButton,
   MenuItem,
   Paper,
@@ -17,9 +18,11 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import type { Lead } from '../../types/models';
 import { fetchLeadsApi, updateLeadStatusApi } from '../../api/admin.api';
 import { deleteLeadApi } from '../../api/admin-entities.api';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
+  const { error, run } = useAdminAction();
 
   const load = async () => {
     const res = await fetchLeadsApi();
@@ -32,13 +35,25 @@ export function AdminLeadsPage() {
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('¿Eliminar este lead de CRM?')) return;
-    await deleteLeadApi(id);
-    await load();
+    const ok = await run(
+      () => deleteLeadApi(id),
+      'No se pudo eliminar el lead.',
+    );
+    if (ok) await load().catch(() => {});
+  };
+
+  const handleStatusChange = async (id: number, estado: string) => {
+    const ok = await run(
+      () => updateLeadStatusApi(id, estado),
+      'No se pudo cambiar el estado del lead.',
+    );
+    if (ok) await load().catch(() => {});
   };
 
   return (
     <Stack spacing={3}>
       <Typography variant="h3">Leads y Cotizaciones Corporativas</Typography>
+      {error && <Alert severity="error">{error}</Alert>}
       <Paper variant="outlined">
         <TableContainer>
           <Table>
@@ -61,15 +76,15 @@ export function AdminLeadsPage() {
                       {lead.email}
                     </Typography>
                   </TableCell>
-                  <TableCell>{lead.mensaje}</TableCell>
+                  <TableCell sx={{ whiteSpace: 'pre-line', minWidth: 240 }}>
+                    {lead.mensaje}
+                  </TableCell>
                   <TableCell>
                     <Select
                       size="small"
                       value={lead.estado}
                       onChange={(e) =>
-                        void updateLeadStatusApi(lead.id_lead, e.target.value).then(
-                          load,
-                        )
+                        void handleStatusChange(lead.id_lead, e.target.value)
                       }
                     >
                       {['NUEVO', 'CONTACTADO', 'COTIZADO', 'CERRADO'].map((st) => (

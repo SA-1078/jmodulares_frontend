@@ -224,6 +224,7 @@ export function OrderSummarySidebar({
                 size="small"
                 fullWidth
                 placeholder="Ej: BIENVENIDO10"
+                slotProps={{ htmlInput: { maxLength: 50 } }}
                 value={couponInput}
                 onChange={(e) => {
                   setCouponInput(e.target.value.toUpperCase());

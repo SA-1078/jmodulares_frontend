@@ -5,6 +5,8 @@ interface SeoHeadProps {
   description?: string;
   image?: string;
   jsonLd?: Record<string, unknown> | null;
+  /** Pide a los buscadores que no muestren esta página. */
+  noindex?: boolean;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -17,7 +19,13 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content);
 }
 
-export function SeoHead({ title, description, image, jsonLd }: SeoHeadProps) {
+export function SeoHead({
+  title,
+  description,
+  image,
+  jsonLd,
+  noindex = false,
+}: SeoHeadProps) {
   useEffect(() => {
     document.title = title;
     if (description) {
@@ -41,6 +49,14 @@ export function SeoHead({ title, description, image, jsonLd }: SeoHeadProps) {
       existing.remove();
     }
   }, [title, description, image, jsonLd]);
+
+  useEffect(() => {
+    if (!noindex) return;
+    upsertMeta('name', 'robots', 'noindex');
+    return () => {
+      document.querySelector('meta[name="robots"]')?.remove();
+    };
+  }, [noindex]);
 
   return null;
 }
