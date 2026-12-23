@@ -14,6 +14,11 @@ function normalizePlace(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** La zona comodín, que no es una ciudad real. */
+export function isFallbackZone(zone: ShippingZone): boolean {
+  return normalizePlace(zone.ciudad) === FALLBACK_ZONE_CITY;
+}
+
 /** Zona que el backend asigna a una ciudad; debe coincidir con la enviada. */
 export function findZoneForCity(
   zones: ShippingZone[],
@@ -27,7 +32,7 @@ export function findZoneForCity(
   return (
     sameCity.find((z) => normalizePlace(z.provincia) === province) ??
     sameCity[0] ??
-    zones.find((z) => normalizePlace(z.ciudad) === FALLBACK_ZONE_CITY)
+    zones.find(isFallbackZone)
   );
 }
 

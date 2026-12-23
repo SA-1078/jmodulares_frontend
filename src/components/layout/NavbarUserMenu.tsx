@@ -19,6 +19,7 @@ import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlin
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '../../types/models';
+import { getInitials } from '../../utils/initials';
 import { UserMenuItem } from './UserMenuItem';
 
 interface NavbarUserMenuProps {
@@ -27,13 +28,6 @@ interface NavbarUserMenuProps {
   cartCount: number;
   onOpenCart: () => void;
   onLogout: () => void;
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'U';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 export function NavbarUserMenu({

@@ -14,7 +14,7 @@ Tienda online y panel administrativo de **JModulares** (venta de sillas en Ecuad
 - **Checkout en 3 pasos (`/checkout`)**: requiere inicio de sesión, pre-llena datos guardados de facturación/entrega, calcula envío por zona, valida cupones, exige aceptación legal y soporta Payphone, WhatsApp y Transferencia bancaria.
 - **Cuenta y Seguimiento**:
   - Autenticación (`/login`, `/login?modo=registro`) y recuperación de contraseña por correo (`/recuperar-clave`).
-  - **Mi Cuenta (`/mi-cuenta`)**: edición de datos personales, Cédula/RUC, Razón Social, dirección predeterminada y cambio de contraseña.
+  - **Mi Cuenta (`/mi-cuenta`)**: secciones de datos personales, facturación (cédula, RUC o pasaporte), entrega y contraseña, enlazables con `?seccion=`. Cada una se guarda por separado.
   - **Mis Pedidos (`/mis-pedidos`)** y **Rastreo (`/rastrear`)**: protegidos por JWT y propietarios de orden, con descarga autenticada de comprobante PDF.
 - **Páginas legales y corporativas**: `/terminos`, `/privacidad` (LOPDP Ecuador), `/garantia-devoluciones`, cotización por volumen en `/empresas`, consultas en `/contacto` y `/preguntas-frecuentes`, que se administra en `/admin/preguntas`.
 

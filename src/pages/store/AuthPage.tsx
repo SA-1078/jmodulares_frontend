@@ -17,7 +17,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../api/http';
 
 /** Únicas páginas a las que se vuelve tras entrar. */
-const REDIRECTS = ['/checkout', '/favoritos'];
+const REDIRECTS = ['/checkout', '/favoritos', '/mi-cuenta'];
 
 export function AuthPage() {
   const navigate = useNavigate();
