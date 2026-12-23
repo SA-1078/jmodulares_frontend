@@ -7,7 +7,7 @@ Tienda online y panel administrativo de **JModulares** (venta de sillas en Ecuad
 ### Tienda Pública (`/`)
 - **Portada editorial**: Hero a ancho completo, sección de sillas más vendidas, bloque editorial destacado y carrusel horizontal dinámico de categorías (auto-avance cada 5 segundos con indicadores por categoría en base de datos).
 - **Catálogo (`/tienda`)**: filtros por categoría, búsqueda, precio, color, material, disponibilidad y ofertas, guardados en la URL.
-- **Elegir silla**: guía por preguntas en `/elegir-silla`, comparador en `/comparar`, `/favoritos` y vistas recientemente. Las listas se guardan en el navegador (`localStorage`), no en la cuenta.
+- **Elegir silla**: guía por preguntas en `/elegir-silla`, comparador en `/comparar`, `/favoritos` y vistas recientemente. Los favoritos solo aparecen con la sesión iniciada y cada cuenta tiene su lista. Todas las listas se guardan en el navegador (`localStorage`), no en el servidor.
 - **Carga por páginas**: solo la portada va en la descarga inicial; las demás se declaran con `lazyPage` en `src/App.tsx`.
 - **Ficha de producto (`/producto/:slug`)**: selector de variantes por color/SKU, stock en tiempo real, especificaciones ergonómicas, descuentos por volumen, reseñas de clientes, JSON-LD `Schema.org/Product` y botones de compra directa (Payphone / WhatsApp).
 - **Carrito lateral persistente** con cálculo de barra de envío gratis y cotización rápida por WhatsApp.

@@ -16,6 +16,9 @@ import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-d
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../api/http';
 
+/** Únicas páginas a las que se vuelve tras entrar. */
+const REDIRECTS = ['/checkout', '/favoritos'];
+
 export function AuthPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -24,8 +27,8 @@ export function AuthPage() {
     searchParams.get('modo') === 'registro' ? 1 : 0,
   );
 
-  const redirectParam = searchParams.get('redirect');
-  const checkoutRedirect = redirectParam === '/checkout' ? '/checkout' : '/';
+  const redirectParam = searchParams.get('redirect') ?? '';
+  const redirectTo = REDIRECTS.includes(redirectParam) ? redirectParam : '/';
 
   useEffect(() => {
     setTab(searchParams.get('modo') === 'registro' ? 1 : 0);
@@ -33,9 +36,9 @@ export function AuthPage() {
 
   useEffect(() => {
     if (user) {
-      navigate(checkoutRedirect, { replace: true });
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, checkoutRedirect, navigate]);
+  }, [user, redirectTo, navigate]);
 
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
@@ -54,7 +57,7 @@ export function AuthPage() {
       } else {
         await register({ nombre, email, telefono, password });
       }
-      navigate(checkoutRedirect, { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Credenciales o datos inválidos.'));
     } finally {

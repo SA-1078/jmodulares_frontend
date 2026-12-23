@@ -19,6 +19,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStoreConfig } from '../../context/StoreConfigContext';
 import { DISPLAY_FONT } from '../../theme/theme';
+import { useFavorites } from '../../hooks/useFavorites';
 import { FavoritesLink } from './FavoritesLink';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { NavbarUserMenu } from './NavbarUserMenu';
@@ -37,6 +38,7 @@ export function StoreNavbar() {
   const navigate = useNavigate();
   const { totalItems, setDrawerOpen } = useCart();
   const { user, isAdminOrStaff, logout } = useAuth();
+  const favorites = useFavorites();
   const { config } = useStoreConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -129,7 +131,7 @@ export function StoreNavbar() {
             </Stack>
 
             <Stack direction="row" alignItems="center" spacing={1.5}>
-              <FavoritesLink />
+              {favorites && <FavoritesLink list={favorites} />}
               <IconButton
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Abrir carrito"

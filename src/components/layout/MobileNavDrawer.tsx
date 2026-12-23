@@ -53,10 +53,10 @@ export function MobileNavDrawer({
         <List>
           {[
             ...links,
-            { label: 'Favoritos', to: '/favoritos' },
             { label: 'Comparar sillas', to: '/comparar' },
             ...(user
               ? [
+                  { label: 'Favoritos', to: '/favoritos' },
                   { label: 'Mi cuenta', to: '/mi-cuenta' },
                   { label: 'Mis pedidos', to: '/mis-pedidos' },
                   { label: 'Rastrear pedido', to: '/rastrear' },

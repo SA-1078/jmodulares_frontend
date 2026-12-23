@@ -1,15 +1,15 @@
 import { Button, Stack } from '@mui/material';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { Link as RouterLink } from 'react-router-dom';
+import { useFavorites } from '../../hooks/useFavorites';
 import type { Product } from '../../types/models';
-import { compareList, favorites } from '../../utils/productLists';
+import { compareList } from '../../utils/productLists';
 import { useStoredIds } from '../../utils/storedList';
+import { FavoriteButton } from '../favorites/FavoriteButton';
 
 export function ProductListActions({ product }: { product: Product }) {
   const id = product.id_producto;
-  const isFavorite = useStoredIds(favorites).includes(id);
+  const favorites = useFavorites();
   const compareIds = useStoredIds(compareList);
   const isCompared = compareIds.includes(id);
   const compareFull = !isCompared && compareIds.length >= compareList.max;
@@ -22,20 +22,7 @@ export function ProductListActions({ product }: { product: Product }) {
       useFlexGap
       sx={{ mt: 2 }}
     >
-      <Button
-        size="small"
-        aria-pressed={isFavorite}
-        startIcon={
-          isFavorite ? (
-            <FavoriteIcon color="secondary" />
-          ) : (
-            <FavoriteBorderIcon />
-          )
-        }
-        onClick={() => favorites.toggle(id)}
-      >
-        {isFavorite ? 'En favoritos' : 'Guardar'}
-      </Button>
+      {favorites && <FavoriteButton list={favorites} productId={id} />}
       <Button
         size="small"
         aria-pressed={isCompared}

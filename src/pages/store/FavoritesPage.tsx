@@ -1,19 +1,17 @@
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Container,
-  Grid2 as Grid,
-  Typography,
-} from '@mui/material';
-import { EmptyList } from '../../components/catalog/EmptyList';
-import { ProductCard } from '../../components/catalog/ProductCard';
+import { Box, CircularProgress, Container, Typography } from '@mui/material';
+import { Navigate } from 'react-router-dom';
+import { FavoritesGrid } from '../../components/favorites/FavoritesGrid';
 import { SeoHead } from '../../components/seo/SeoHead';
-import { useListedProducts } from '../../hooks/useListedProducts';
-import { favorites } from '../../utils/productLists';
+import { useAuth } from '../../context/AuthContext';
+import { useFavorites } from '../../hooks/useFavorites';
 
 export function FavoritesPage() {
-  const { products, loading, failed } = useListedProducts(favorites);
+  const { loading } = useAuth();
+  const favorites = useFavorites();
+
+  if (!favorites && !loading) {
+    return <Navigate to="/login?redirect=/favoritos" replace />;
+  }
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
@@ -29,30 +27,13 @@ export function FavoritesPage() {
         Se guardan solo en este navegador.
       </Typography>
 
-      {failed && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          No pudimos cargar tus favoritos. Recarga la página para intentarlo de
-          nuevo.
-        </Alert>
-      )}
-      {loading && (
+      {favorites ? (
+        <FavoritesGrid list={favorites} />
+      ) : (
         <Box sx={{ py: 6, textAlign: 'center' }}>
           <CircularProgress color="secondary" />
         </Box>
       )}
-      {!loading && !failed && products.length === 0 && (
-        <EmptyList
-          title="Aún no guardas ninguna silla"
-          text="Pulsa el corazón de las que te gusten para encontrarlas aquí."
-        />
-      )}
-      <Grid container spacing={{ xs: 2, md: 3 }}>
-        {products.map((item) => (
-          <Grid key={item.id_producto} size={{ xs: 12, sm: 6, md: 3 }}>
-            <ProductCard product={item} />
-          </Grid>
-        ))}
-      </Grid>
     </Container>
   );
 }

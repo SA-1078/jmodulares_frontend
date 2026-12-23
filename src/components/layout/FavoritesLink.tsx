@@ -1,12 +1,11 @@
 import { Badge, IconButton } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { Link as RouterLink } from 'react-router-dom';
-import { favorites } from '../../utils/productLists';
-import { useStoredIds } from '../../utils/storedList';
+import { type StoredList, useStoredIds } from '../../utils/storedList';
 
 /** En móvil no cabe en la barra: ahí se llega desde el menú. */
-export function FavoritesLink() {
-  const count = useStoredIds(favorites).length;
+export function FavoritesLink({ list }: { list: StoredList }) {
+  const count = useStoredIds(list).length;
 
   return (
     <IconButton
