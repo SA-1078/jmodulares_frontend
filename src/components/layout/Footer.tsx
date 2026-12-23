@@ -173,6 +173,13 @@ export function Footer() {
             Pagos con Payphone y compras directas por WhatsApp en Ecuador
           </Typography>
         </Box>
+        <Typography
+          variant="caption"
+          component="p"
+          sx={{ mt: 3, textAlign: 'center', color: 'rgba(250,245,236,0.65)' }}
+        >
+          Desarrollado por TitoTech Team.
+        </Typography>
       </Container>
     </Box>
   );
