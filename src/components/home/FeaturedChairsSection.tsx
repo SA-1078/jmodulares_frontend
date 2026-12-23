@@ -89,10 +89,10 @@ export function FeaturedChairsSection({ products }: FeaturedChairsSectionProps) 
             sx={{
               px: 4,
               py: 1.15,
-              borderColor: 'rgba(44, 26, 20, 0.35)',
+              borderColor: 'surface.outline',
               '&:hover': {
                 borderColor: 'primary.main',
-                bgcolor: 'rgba(44, 26, 20, 0.04)',
+                bgcolor: 'action.hover',
               },
             }}
           >

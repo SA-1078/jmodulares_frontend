@@ -7,7 +7,7 @@ export function ProductSpecsPanel({ product }: { product: Product }) {
   const rows = getProductSpecs(product);
 
   return (
-    <Paper sx={{ p: 3.5, mt: 4, border: '1px solid #EFE4D6' }} elevation={0}>
+    <Paper sx={{ p: 3.5, mt: 4, border: '1px solid var(--mui-palette-divider)' }} elevation={0}>
       <Typography variant="h5" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 500, mb: 2.5 }}>
         Especificaciones técnicas y dimensiones
       </Typography>
@@ -25,7 +25,7 @@ export function ProductSpecsPanel({ product }: { product: Product }) {
             direction="row"
             justifyContent="space-between"
             alignItems="center"
-            sx={{ py: 1, borderBottom: '1px dashed #EADFD1' }}
+            sx={{ py: 1, borderBottom: '1px dashed var(--mui-palette-divider)' }}
           >
             <Typography variant="body2" color="text.secondary">
               {row.label}

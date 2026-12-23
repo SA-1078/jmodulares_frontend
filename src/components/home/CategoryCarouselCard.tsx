@@ -31,7 +31,7 @@ export function CategoryCarouselCard({
           ? '0 16px 34px rgba(44, 26, 20, 0.18)'
           : '0 8px 22px rgba(44, 26, 20, 0.08)',
         outline: isActive
-          ? '2px solid rgba(44, 26, 20, 0.35)'
+          ? '2px solid var(--mui-palette-surface-outline)'
           : '1px solid rgba(44, 26, 20, 0.06)',
         transition: 'transform 0.25s ease, box-shadow 0.25s ease',
         '&:hover': {

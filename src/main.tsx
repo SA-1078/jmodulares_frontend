@@ -12,8 +12,13 @@ reloadOnStaleChunk();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={jmodularesTheme}>
-      <CssBaseline />
+    <ThemeProvider
+      theme={jmodularesTheme}
+      defaultMode="light"
+      modeStorageKey="jm_tema"
+      disableTransitionOnChange
+    >
+      <CssBaseline enableColorScheme />
       <StoreConfigProvider>
         <AuthProvider>
           <CartProvider>

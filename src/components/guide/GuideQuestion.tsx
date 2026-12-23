@@ -51,7 +51,7 @@ export function GuideQuestion({ step, index, total, onAnswer, onBack }: Props) {
             onClick={() => onAnswer(option.value)}
             sx={{
               justifyContent: 'flex-start',
-              bgcolor: '#FFFFFF',
+              bgcolor: 'background.paper',
               borderRadius: 3,
               py: 1.75,
               px: 2.5,

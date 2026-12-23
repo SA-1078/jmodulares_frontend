@@ -29,7 +29,7 @@ export function OptionChips({ options, selected, onSelect }: Props) {
                     height: 14,
                     borderRadius: '50%',
                     bgcolor: hex,
-                    border: '1px solid rgba(44, 26, 20, 0.3)',
+                    border: '1px solid var(--mui-palette-surface-outline)',
                   }}
                 />
               ) : undefined

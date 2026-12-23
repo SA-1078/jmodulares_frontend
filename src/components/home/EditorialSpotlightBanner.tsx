@@ -25,7 +25,7 @@ export function EditorialSpotlightBanner({
     <Box
       component="section"
       sx={{
-        bgcolor: '#21130E',
+        bgcolor: 'surface.spotlight',
         background:
           'radial-gradient(circle at 20% 25%, rgba(217, 107, 67, 0.16) 0%, transparent 48%), radial-gradient(circle at 80% 75%, rgba(227, 180, 111, 0.14) 0%, transparent 50%), #21130E',
         color: '#FAF5EC',

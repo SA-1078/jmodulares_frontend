@@ -29,7 +29,7 @@ export function CopyableRow({ label, value, copyValue = value }: Props) {
       alignItems="center"
       justifyContent="space-between"
       spacing={1}
-      sx={{ py: 0.75, borderBottom: '1px dashed #EADFD1' }}
+      sx={{ py: 0.75, borderBottom: '1px dashed var(--mui-palette-divider)' }}
     >
       <Box sx={{ minWidth: 0, textAlign: 'left' }}>
         <Typography variant="caption" color="text.secondary" display="block">

@@ -14,9 +14,9 @@ export function ProductQuantityPicker({ qty, max, onChange }: Props) {
       direction="row"
       alignItems="center"
       sx={{
-        bgcolor: '#FFFFFF',
+        bgcolor: 'background.paper',
         borderRadius: 99,
-        border: '1px solid #EADFD1',
+        border: '1px solid var(--mui-palette-divider)',
         px: 1,
       }}
     >

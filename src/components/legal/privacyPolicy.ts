@@ -85,7 +85,7 @@ export function buildPrivacyPolicy(config: StoreConfig): LegalMeta {
       },
       {
         heading: '8. Lo que se guarda en tu navegador',
-        body: 'La tienda usa el almacenamiento de tu navegador para mantener la sesión, el carrito, los favoritos, las sillas que comparas, las vistas recientemente y tus respuestas de la guía. No usamos cookies de publicidad. Puedes borrarlo desde la configuración del navegador.',
+        body: 'La tienda usa el almacenamiento de tu navegador para mantener la sesión, el carrito, los favoritos, las sillas que comparas, las vistas recientemente, tus respuestas de la guía y el tema claro u oscuro. No usamos cookies de publicidad. Puedes borrarlo desde la configuración del navegador.',
       },
       {
         heading: '9. Tus derechos',

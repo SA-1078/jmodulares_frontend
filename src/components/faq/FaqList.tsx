@@ -28,7 +28,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
               disableGutters
               elevation={0}
               sx={{
-                border: '1px solid #EADFD1',
+                border: '1px solid var(--mui-palette-divider)',
                 '&:not(:last-of-type)': { borderBottom: 0 },
                 '&::before': { display: 'none' },
               }}

@@ -58,7 +58,7 @@ export function CheckoutDeliveryStep({ value, zones, onChange, onNext }: Props) 
         sx={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
-          bgcolor: '#F5E9D8',
+          bgcolor: 'surface.tint',
           p: 0.75,
           borderRadius: 99,
           gap: 1,

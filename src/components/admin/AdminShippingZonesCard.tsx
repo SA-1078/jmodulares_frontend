@@ -145,7 +145,7 @@ export function AdminShippingZonesCard() {
             justifyContent="space-between"
             alignItems="center"
             spacing={1}
-            sx={{ p: 1.4, bgcolor: '#FAF5EC', borderRadius: 2 }}
+            sx={{ p: 1.4, bgcolor: 'surface.soft', borderRadius: 2 }}
           >
             <Box sx={{ minWidth: 0 }}>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">

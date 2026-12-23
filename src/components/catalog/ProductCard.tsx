@@ -64,8 +64,8 @@ export function ProductCard({ product }: ProductCardProps) {
             top: 14,
             left: 14,
             zIndex: 2,
-            bgcolor: '#2C1A14',
-            color: '#FAF5EC',
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
             fontWeight: 700,
             fontSize: '0.7rem',
             letterSpacing: '0.04em',
@@ -80,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
         component={RouterLink}
         to={`/producto/${product.slug}`}
         sx={{
-          bgcolor: '#F8EAE2',
+          bgcolor: 'surface.photo',
           p: 2.2,
           display: 'flex',
           alignItems: 'center',
@@ -155,8 +155,8 @@ export function ProductCard({ product }: ProductCardProps) {
                       height: 16,
                       borderRadius: '50%',
                       bgcolor: v.color_hex,
-                      border: '2px solid #FFFFFF',
-                      boxShadow: '0 0 0 1px rgba(44,26,20,0.22)',
+                      border: '2px solid var(--mui-palette-background-paper)',
+                      boxShadow: '0 0 0 1px var(--mui-palette-surface-outline)',
                     }}
                   />
                 </Tooltip>

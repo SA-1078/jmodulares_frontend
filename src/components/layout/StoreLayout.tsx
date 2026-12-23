@@ -5,7 +5,7 @@ import { ScrollToTop } from './ScrollToTop';
 import { StoreNavbar } from './StoreNavbar';
 import { Footer } from './Footer';
 import { CartDrawer } from './CartDrawer';
-import { FloatingWhatsappButton } from './FloatingWhatsappButton';
+import { FloatingActions } from './FloatingActions';
 
 export function StoreLayout() {
   return (
@@ -26,7 +26,7 @@ export function StoreLayout() {
       <Footer />
       <CartDrawer />
       <CompareBar />
-      <FloatingWhatsappButton />
+      <FloatingActions />
     </Box>
   );
 }

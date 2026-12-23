@@ -10,11 +10,11 @@ interface Props {
 export function CategoryChips({ categories, selected, onSelect }: Props) {
   const chipSx = (active: boolean) => ({
     flexShrink: 0,
-    bgcolor: active ? '#2C1A14' : '#FFFFFF',
-    color: active ? '#FAF5EC' : '#231712',
-    border: '1px solid #E2D5C5',
+    bgcolor: active ? 'primary.main' : 'background.paper',
+    color: active ? 'primary.contrastText' : 'text.primary',
+    border: '1px solid var(--mui-palette-divider)',
     px: 0.5,
-    '&:hover': { bgcolor: active ? '#4B3229' : '#F3EADD' },
+    '&:hover': { bgcolor: active ? 'primary.light' : 'surface.tint' },
   });
 
   return (
@@ -52,6 +52,7 @@ export function CategoryChips({ categories, selected, onSelect }: Props) {
                 height: 9,
                 borderRadius: '50%',
                 bgcolor: cat.color_fondo || '#D96B43',
+                boxShadow: '0 0 0 1px var(--mui-palette-surface-outline)',
                 ml: 1,
               }}
             />

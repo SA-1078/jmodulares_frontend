@@ -1,36 +1,15 @@
 import { createTheme } from '@mui/material/styles';
+import { darkPalette, lightPalette } from './palettes';
 
 export const DISPLAY_FONT = '"Playfair Display", Georgia, serif';
 export const SCRIPT_ACCENT_FONT =
   '"Cormorant Garamond", "Playfair Display", Georgia, serif';
 
 export const jmodularesTheme = createTheme({
-  palette: {
-    mode: 'light',
-    background: {
-      default: '#FAF5EC',
-      paper: '#FFFFFF',
-    },
-    primary: {
-      main: '#2C1A14',
-      light: '#4B3229',
-      dark: '#1B0F0B',
-      contrastText: '#FAF5EC',
-    },
-    secondary: {
-      main: '#D96B43',
-      light: '#E98B68',
-      dark: '#B8502C',
-      contrastText: '#FFFFFF',
-    },
-    success: {
-      main: '#25A35A',
-    },
-    text: {
-      primary: '#231712',
-      secondary: '#6D5C54',
-    },
-    divider: '#EADFD1',
+  cssVariables: { colorSchemeSelector: 'data-tema' },
+  colorSchemes: {
+    light: { palette: lightPalette },
+    dark: { palette: darkPalette },
   },
   shape: {
     borderRadius: 4,
@@ -94,7 +73,7 @@ export const jmodularesTheme = createTheme({
         root: {
           borderRadius: 22,
           boxShadow: '0 8px 28px rgba(44, 26, 20, 0.06)',
-          border: '1px solid #EFE4D6',
+          border: '1px solid var(--mui-palette-divider)',
         },
       },
     },
@@ -109,7 +88,7 @@ export const jmodularesTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 14,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--mui-palette-surface-input)',
         },
       },
     },

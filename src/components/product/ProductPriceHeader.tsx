@@ -34,7 +34,7 @@ export function ProductPriceHeader({
         <Typography
           variant="h3"
           component="p"
-          color="secondary.dark"
+          color="surface.accentText"
           fontWeight={800}
         >
           ${unitPrice.toFixed(2)}

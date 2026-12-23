@@ -52,7 +52,7 @@ export function CatalogPage() {
       />
 
       <Box
-        sx={{ bgcolor: '#2C1A14', color: '#FAF5EC', py: { xs: 3, md: 6 } }}
+        sx={{ bgcolor: 'surface.brand', color: '#FAF5EC', py: { xs: 3, md: 6 } }}
       >
         <Container maxWidth="lg">
           <Typography

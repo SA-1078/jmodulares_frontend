@@ -49,7 +49,7 @@ export function ProductShippingEstimate({ subtotal, pesoKg }: Props) {
   if (zones.length === 0) return null;
 
   return (
-    <Paper variant="outlined" sx={{ p: 2, borderColor: '#EADFD1' }}>
+    <Paper variant="outlined" sx={{ p: 2, borderColor: 'divider' }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}

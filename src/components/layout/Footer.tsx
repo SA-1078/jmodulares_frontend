@@ -15,7 +15,7 @@ export function Footer() {
       component="footer"
       sx={{
         mt: 10,
-        bgcolor: '#2C1A14',
+        bgcolor: 'surface.brand',
         color: '#FAF5EC',
         borderRadius: { xs: '24px 24px 0 0', md: '36px 36px 0 0' },
         pt: 7,

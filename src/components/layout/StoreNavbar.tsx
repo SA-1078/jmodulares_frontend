@@ -47,8 +47,9 @@ export function StoreNavbar() {
       <AppBar
         position="sticky"
         elevation={0}
+        enableColorOnDark
         sx={{
-          bgcolor: '#2C1A14',
+          bgcolor: 'surface.brand',
           color: '#FAF5EC',
           borderBottom: '1px solid rgba(250, 245, 236, 0.12)',
           boxShadow: '0 4px 20px rgba(27, 15, 11, 0.16)',

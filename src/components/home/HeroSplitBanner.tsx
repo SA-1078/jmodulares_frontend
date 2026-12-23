@@ -17,9 +17,9 @@ export function HeroSplitBanner() {
       component="section"
       sx={{
         position: 'relative',
-        bgcolor: '#2C1A14',
+        bgcolor: 'surface.brand',
         background:
-          'radial-gradient(circle at 82% 38%, rgba(217, 107, 67, 0.22) 0%, rgba(44, 26, 20, 0) 52%), #2C1A14',
+          'radial-gradient(circle at 82% 38%, rgba(217, 107, 67, 0.22) 0%, transparent 52%), var(--mui-palette-surface-brand)',
         color: '#FAF5EC',
         overflow: 'hidden',
         pt: { xs: 5, md: 7.5 },
@@ -213,7 +213,7 @@ export function HeroSplitBanner() {
           height: 20,
           backgroundColor: '#FAF5EC',
           backgroundImage:
-            'linear-gradient(135deg, #2C1A14 25%, transparent 25%), linear-gradient(225deg, #2C1A14 25%, transparent 25%), linear-gradient(45deg, #E2BFA1 25%, transparent 25%), linear-gradient(315deg, #E2BFA1 25%, #FAF5EC 25%)',
+            'linear-gradient(135deg, var(--mui-palette-surface-brand) 25%, transparent 25%), linear-gradient(225deg, var(--mui-palette-surface-brand) 25%, transparent 25%), linear-gradient(45deg, #E2BFA1 25%, transparent 25%), linear-gradient(315deg, #E2BFA1 25%, #FAF5EC 25%)',
           backgroundPosition: '10px 0, 10px 0, 0 0, 0 0',
           backgroundSize: '20px 20px',
           backgroundRepeat: 'repeat-x',

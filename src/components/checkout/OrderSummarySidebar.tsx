@@ -72,7 +72,7 @@ export function OrderSummarySidebar({
       <Paper
         sx={{
           p: 3,
-          bgcolor: '#2C1A14',
+          bgcolor: 'surface.brand',
           color: '#FAF5EC',
           borderRadius: 5,
         }}
@@ -187,7 +187,7 @@ export function OrderSummarySidebar({
             mt: 2.5,
             p: 2,
             borderRadius: 3,
-            bgcolor: '#FFF5EE',
+            bgcolor: 'surface.selected',
             border: '1.5px dashed #D96B43',
           }}
         >
@@ -236,7 +236,7 @@ export function OrderSummarySidebar({
                     void handleValidateCoupon();
                   }
                 }}
-                sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+                sx={{ borderRadius: 2 }}
               />
               <Button
                 variant="contained"

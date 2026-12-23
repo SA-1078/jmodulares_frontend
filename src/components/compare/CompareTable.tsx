@@ -15,7 +15,7 @@ const LABEL_SX = {
   position: 'sticky',
   left: 0,
   zIndex: 1,
-  bgcolor: '#FFFFFF',
+  bgcolor: 'background.paper',
   width: { xs: 104, md: 180 },
   minWidth: { xs: 104, md: 180 },
   color: 'text.secondary',

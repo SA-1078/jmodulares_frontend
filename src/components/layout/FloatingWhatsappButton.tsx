@@ -21,16 +21,9 @@ export function FloatingWhatsappButton() {
       variant="contained"
       aria-label="Escríbenos por WhatsApp"
       sx={{
-        position: 'fixed',
-        bottom: {
-          xs: 'calc(16px + var(--buy-bar-height, 0px))',
-          sm: 'calc(22px + var(--buy-bar-height, 0px))',
-          md: 22,
-        },
-        right: { xs: 16, sm: 22 },
-        zIndex: 1200,
-        bgcolor: '#2C1A14',
+        bgcolor: 'surface.brand',
         color: '#FAF5EC',
+        border: '1px solid rgba(250, 245, 236, 0.16)',
         minWidth: { xs: 52, sm: 'auto' },
         width: { xs: 52, sm: 'auto' },
         height: { xs: 52, sm: 'auto' },

@@ -58,14 +58,14 @@ export function CartDrawer() {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          bgcolor: '#FAF5EC',
+          bgcolor: 'background.default',
         }}
       >
         <Stack
           direction="row"
           justifyContent="space-between"
           alignItems="center"
-          sx={{ p: 2.5, bgcolor: '#FFFFFF', borderBottom: '1px solid #EADFD1' }}
+          sx={{ p: 2.5, bgcolor: 'background.paper', borderBottom: '1px solid var(--mui-palette-divider)' }}
         >
           <Typography variant="h6" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 600 }}>
             Tu carrito ({items.length})
@@ -76,7 +76,7 @@ export function CartDrawer() {
         </Stack>
 
         {freeThreshold > 0 && items.length > 0 && (
-          <Box sx={{ px: 2.5, py: 1.5, bgcolor: '#F3E7D8' }}>
+          <Box sx={{ px: 2.5, py: 1.5, bgcolor: 'surface.tint' }}>
             <Typography variant="caption" fontWeight={600}>
               {remaining === 0
                 ? '¡Felicidades! Tu pedido califica para envío gratis'
@@ -116,9 +116,9 @@ export function CartDrawer() {
                   key={item.id_variante}
                   sx={{
                     p: 1.75,
-                    bgcolor: '#FFFFFF',
+                    bgcolor: 'background.paper',
                     borderRadius: 3,
-                    border: '1px solid #EFE4D6',
+                    border: '1px solid var(--mui-palette-divider)',
                     display: 'flex',
                     gap: 1.5,
                   }}
@@ -206,7 +206,7 @@ export function CartDrawer() {
         </Box>
 
         {items.length > 0 && (
-          <Box sx={{ p: 2.5, bgcolor: '#FFFFFF', borderTop: '1px solid #EADFD1' }}>
+          <Box sx={{ p: 2.5, bgcolor: 'background.paper', borderTop: '1px solid var(--mui-palette-divider)' }}>
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 1.5 }}>
               <Typography variant="subtitle1" fontWeight={600}>
                 Subtotal

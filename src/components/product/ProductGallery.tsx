@@ -20,10 +20,10 @@ export function ProductGallery({ images, index, onIndexChange }: Props) {
       <Box
         sx={{
           position: 'relative',
-          bgcolor: '#F8EAE2',
+          bgcolor: 'surface.photo',
           p: { xs: 1.5, sm: 3 },
           borderRadius: 6,
-          border: '1px solid #EFE4D6',
+          border: '1px solid var(--mui-palette-divider)',
         }}
       >
         <ButtonBase
@@ -53,7 +53,8 @@ export function ProductGallery({ images, index, onIndexChange }: Props) {
             top: { xs: 22, sm: 34 },
             right: { xs: 22, sm: 34 },
             bgcolor: 'rgba(255, 255, 255, 0.9)',
-            '&:hover': { bgcolor: '#FFFFFF' },
+            color: '#2C1A14',
+            '&:hover': { bgcolor: '#FFF' },
           }}
         >
           <ZoomInIcon />

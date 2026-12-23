@@ -126,7 +126,7 @@ export function ProductImagesEditor({ images, onChange }: Props) {
             direction="row"
             spacing={1.5}
             alignItems="center"
-            sx={{ p: 1, bgcolor: '#FAF5EC', borderRadius: 2 }}
+            sx={{ p: 1, bgcolor: 'surface.soft', borderRadius: 2 }}
           >
             <Box
               component="img"

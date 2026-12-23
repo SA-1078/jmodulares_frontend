@@ -73,9 +73,9 @@ export function CheckoutPaymentStep({
               sx={{
                 p: 2,
                 cursor: 'pointer',
-                borderColor: selected ? 'secondary.main' : '#EADFD1',
+                borderColor: selected ? 'secondary.main' : 'divider',
                 borderWidth: selected ? 2 : 1,
-                bgcolor: selected ? '#FFF9F4' : '#FFFFFF',
+                bgcolor: selected ? 'surface.selected' : 'background.paper',
               }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center">

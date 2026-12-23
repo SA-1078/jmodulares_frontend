@@ -69,7 +69,7 @@ export function ContactPage() {
             .
           </Typography>
 
-          <Paper sx={{ p: 3, bgcolor: '#2C1A14', color: '#FAF5EC' }}>
+          <Paper sx={{ p: 3, bgcolor: 'surface.brand', color: '#FAF5EC' }}>
             <Typography variant="h6" sx={{ mb: 1, color: '#F2B88D' }}>
               Atención directa
             </Typography>

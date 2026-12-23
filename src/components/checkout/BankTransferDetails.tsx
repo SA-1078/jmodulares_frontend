@@ -23,7 +23,7 @@ export function BankTransferDetails({ codigoOrden, total }: Props) {
 
   return (
     <Box
-      sx={{ p: 2, bgcolor: '#FAF5EC', border: '1px solid #EADFD1', borderRadius: 3 }}
+      sx={{ p: 2, bgcolor: 'surface.soft', border: '1px solid var(--mui-palette-divider)', borderRadius: 3 }}
     >
       {rows.length > 0 ? (
         <>

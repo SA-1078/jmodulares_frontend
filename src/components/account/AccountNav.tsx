@@ -58,7 +58,7 @@ export function AccountNav({ section, saved, onChange }: Props) {
                 {value !== 'seguridad' && !isSectionComplete(value, saved) && (
                   <Typography
                     variant="caption"
-                    sx={{ display: 'block', color: 'secondary.dark' }}
+                    sx={{ display: 'block', color: 'surface.accentText' }}
                   >
                     Por completar
                   </Typography>
@@ -77,7 +77,7 @@ export function AccountNav({ section, saved, onChange }: Props) {
               fontWeight: 600,
               gap: 0.75,
               borderRadius: '12px',
-              '&.Mui-selected': { bgcolor: '#F5E9D8', color: 'primary.main' },
+              '&.Mui-selected': { bgcolor: 'surface.tint', color: 'primary.main' },
             }}
           />
         ))}

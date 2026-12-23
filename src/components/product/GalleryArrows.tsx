@@ -15,6 +15,7 @@ export function GalleryArrows({ count, index, onIndexChange }: Props) {
     top: '50%',
     transform: 'translateY(-50%)',
     bgcolor: 'rgba(255, 255, 255, 0.9)',
+    color: '#2C1A14',
     '&:hover': { bgcolor: '#FFFFFF' },
   } as const;
 

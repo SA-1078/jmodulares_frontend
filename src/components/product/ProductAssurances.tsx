@@ -34,7 +34,7 @@ export function ProductAssurances({ product }: { product: Product }) {
           direction="row"
           spacing={1}
           alignItems="center"
-          sx={{ color: '#4F6E36' }}
+          sx={{ color: 'surface.positive' }}
         >
           {item.icon}
           <Typography variant="body2" color="text.primary">

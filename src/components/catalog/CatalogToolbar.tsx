@@ -34,7 +34,7 @@ export function CatalogToolbar({
             variant="outlined"
             startIcon={<TuneIcon />}
             onClick={onOpenFilters}
-            sx={{ bgcolor: '#FFFFFF' }}
+            sx={{ bgcolor: 'background.paper' }}
           >
             Filtros
           </Button>
@@ -48,7 +48,7 @@ export function CatalogToolbar({
             flex: 1,
             minWidth: { xs: 0, md: 220 },
             borderRadius: 999,
-            bgcolor: '#FFFFFF',
+            bgcolor: 'background.paper',
           }}
         >
           <MenuItem value="recientes">Destacadas y recientes</MenuItem>

@@ -61,7 +61,7 @@ export function ProductReviewsSection({
   }
 
   return (
-    <Paper sx={{ p: 3.5, mt: 4, border: '1px solid #EFE4D6' }} elevation={0}>
+    <Paper sx={{ p: 3.5, mt: 4, border: '1px solid var(--mui-palette-divider)' }} elevation={0}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         justifyContent="space-between"
@@ -96,7 +96,7 @@ export function ProductReviewsSection({
             comments.map((c) => (
               <Box
                 key={c.id_resena}
-                sx={{ p: 2, bgcolor: '#FAF5EC', borderRadius: 3 }}
+                sx={{ p: 2, bgcolor: 'surface.soft', borderRadius: 3 }}
               >
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Typography variant="subtitle2" fontWeight={700}>

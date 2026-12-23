@@ -36,7 +36,7 @@ export function AccountLinks({ onLogout }: { onLogout: () => void }) {
         ))}
         <ListItemButton
           onClick={onLogout}
-          sx={{ borderRadius: '12px', color: 'secondary.dark' }}
+          sx={{ borderRadius: '12px', color: 'surface.accentText' }}
         >
           <ListItemIcon sx={{ minWidth: 34, color: 'inherit' }}>
             <LogoutOutlinedIcon fontSize="small" />

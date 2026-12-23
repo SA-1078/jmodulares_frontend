@@ -17,7 +17,7 @@ interface Props {
 const PAYMENT_COLORS: Record<string, string> = {
   PAYPHONE: '#D96B43',
   WHATSAPP: '#25A35A',
-  TRANSFERENCIA: '#233D7B',
+  TRANSFERENCIA: 'surface.chartTransfer',
 };
 
 export function AdminAnalyticsCharts({ analytics }: Props) {
@@ -55,7 +55,7 @@ export function AdminAnalyticsCharts({ analytics }: Props) {
               sx={{
                 py: 6,
                 textAlign: 'center',
-                bgcolor: '#FAF5EC',
+                bgcolor: 'surface.soft',
                 borderRadius: 2,
               }}
             >
@@ -73,7 +73,7 @@ export function AdminAnalyticsCharts({ analytics }: Props) {
                 pt: 3,
                 px: 1,
                 overflowX: 'auto',
-                borderBottom: '1px solid #EADFD1',
+                borderBottom: '1px solid var(--mui-palette-divider)',
               }}
             >
               {periods.map((p) => {
@@ -105,7 +105,7 @@ export function AdminAnalyticsCharts({ analytics }: Props) {
                           bgcolor: '#D96B43',
                           borderRadius: '8px 8px 0 0',
                           transition: 'height 0.3s ease, background-color 0.2s ease',
-                          '&:hover': { bgcolor: '#2C1A14' },
+                          '&:hover': { bgcolor: 'primary.main' },
                         }}
                       />
                       <Typography
@@ -149,7 +149,7 @@ export function AdminAnalyticsCharts({ analytics }: Props) {
                     variant="determinate"
                     value={(prod.unidades / maxProductUnits) * 100}
                     color="secondary"
-                    sx={{ height: 8, borderRadius: 99, bgcolor: '#F3E7D8' }}
+                    sx={{ height: 8, borderRadius: 99, bgcolor: 'surface.tint' }}
                   />
                 </Box>
               ))}
@@ -183,12 +183,12 @@ export function AdminAnalyticsCharts({ analytics }: Props) {
                         {item.pedidos} pedidos · ${item.ingresos.toFixed(2)} ({share}%)
                       </Typography>
                     </Stack>
-                    <Box sx={{ height: 8, bgcolor: '#F3E7D8', borderRadius: 99, overflow: 'hidden' }}>
+                    <Box sx={{ height: 8, bgcolor: 'surface.tint', borderRadius: 99, overflow: 'hidden' }}>
                       <Box
                         sx={{
                           width: `${share}%`,
                           height: '100%',
-                          bgcolor: PAYMENT_COLORS[item.metodo] || '#2C1A14',
+                          bgcolor: PAYMENT_COLORS[item.metodo] || 'primary.main',
                         }}
                       />
                     </Box>

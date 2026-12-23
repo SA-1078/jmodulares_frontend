@@ -75,6 +75,7 @@ export function ProductZoomDialog({
           top: 16,
           right: 16,
           bgcolor: '#FFFFFF',
+          color: '#2C1A14',
           '&:hover': { bgcolor: '#F8EAE2' },
         }}
       >

@@ -48,7 +48,7 @@ export function CatalogFiltersDrawer({
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ p: 2, borderTop: '1px solid #EADFD1' }}
+        sx={{ p: 2, borderTop: '1px solid var(--mui-palette-divider)' }}
       >
         <Button variant="outlined" onClick={onClear}>
           Limpiar

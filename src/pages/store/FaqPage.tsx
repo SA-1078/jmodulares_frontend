@@ -103,7 +103,7 @@ export function FaqPage() {
         </>
       )}
 
-      <Paper variant="outlined" sx={{ mt: 5, p: 3, borderColor: '#EADFD1' }}>
+      <Paper variant="outlined" sx={{ mt: 5, p: 3, borderColor: 'divider' }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={2}

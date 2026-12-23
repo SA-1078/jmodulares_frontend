@@ -36,6 +36,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { DISPLAY_FONT } from '../../theme/theme';
 import { PageOutlet } from '../layout/PageOutlet';
+import { ThemeToggle } from '../layout/ThemeToggle';
 
 const ADMIN_ITEMS = [
   { label: 'Resumen', to: '/admin', icon: <DashboardOutlinedIcon /> },
@@ -76,9 +77,12 @@ export function AdminLayout() {
       <Typography variant="h5" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 500, mb: 0.5, px: 1 }}>
         JModulares Admin
       </Typography>
-      <Typography variant="caption" sx={{ color: '#F2B88D', px: 1, mb: 2 }}>
-        {user?.nombre} ({user?.rol})
-      </Typography>
+      <Stack direction="row" alignItems="center" sx={{ px: 1, mb: 1 }}>
+        <Typography variant="caption" sx={{ color: '#F2B88D', flex: 1 }}>
+          {user?.nombre} ({user?.rol})
+        </Typography>
+        <ThemeToggle />
+      </Stack>
       <Divider sx={{ borderColor: 'rgba(250,245,236,0.16)', mb: 2 }} />
 
       <List sx={{ flex: 1, overflowY: 'auto' }}>
@@ -119,7 +123,7 @@ export function AdminLayout() {
           Ver tienda
         </Button>
         <Button
-          color="secondary"
+          sx={{ color: '#F2946B' }}
           onClick={() => {
             setMobileOpen(false);
             logout();
@@ -134,7 +138,7 @@ export function AdminLayout() {
 
   const drawerPaperSx = {
     width: 260,
-    bgcolor: '#2C1A14',
+    bgcolor: 'surface.brand',
     color: '#FAF5EC',
     borderRight: 0,
     p: 2,
@@ -146,16 +150,17 @@ export function AdminLayout() {
         display: 'flex',
         flexDirection: { xs: 'column', md: 'row' },
         minHeight: '100vh',
-        bgcolor: '#FAF5EC',
+        bgcolor: 'background.default',
         overflowX: 'clip',
       }}
     >
       <AppBar
         position="sticky"
         elevation={0}
+        enableColorOnDark
         sx={{
           display: { xs: 'flex', md: 'none' },
-          bgcolor: '#2C1A14',
+          bgcolor: 'surface.brand',
           color: '#FAF5EC',
           borderBottom: '1px solid rgba(250,245,236,0.12)',
         }}

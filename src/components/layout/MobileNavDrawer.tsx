@@ -39,7 +39,7 @@ export function MobileNavDrawer({
         sx={{
           width: 265,
           p: 2.5,
-          bgcolor: '#2C1A14',
+          bgcolor: 'surface.brand',
           color: '#FAF5EC',
           height: '100%',
         }}

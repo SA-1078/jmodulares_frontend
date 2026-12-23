@@ -76,7 +76,7 @@ export function OrderDetailDialog({ order, onClose }: Props) {
         </Grid>
 
         {order.notas_pedido && (
-          <Box sx={{ p: 1.5, mb: 2, bgcolor: '#FAF5EC', borderRadius: 2 }}>
+          <Box sx={{ p: 1.5, mb: 2, bgcolor: 'surface.soft', borderRadius: 2 }}>
             <Typography variant="caption" fontWeight={700} display="block">
               Notas del cliente:
             </Typography>

@@ -101,9 +101,9 @@ export function CategoryBentoSection({ categories }: CategoryBentoSectionProps) 
               aria-label="Categoría anterior"
               onClick={handlePrev}
               sx={{
-                border: '1px solid rgba(44, 26, 20, 0.25)',
+                border: '1px solid var(--mui-palette-surface-outline)',
                 color: 'primary.main',
-                '&:hover': { bgcolor: 'primary.main', color: '#FAF5EC' },
+                '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText' },
               }}
             >
               <ArrowBackIcon fontSize="small" />
@@ -112,9 +112,9 @@ export function CategoryBentoSection({ categories }: CategoryBentoSectionProps) 
               aria-label="Siguiente categoría"
               onClick={handleNext}
               sx={{
-                border: '1px solid rgba(44, 26, 20, 0.25)',
+                border: '1px solid var(--mui-palette-surface-outline)',
                 color: 'primary.main',
-                '&:hover': { bgcolor: 'primary.main', color: '#FAF5EC' },
+                '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText' },
               }}
             >
               <ArrowForwardIcon fontSize="small" />
@@ -179,10 +179,10 @@ export function CategoryBentoSection({ categories }: CategoryBentoSectionProps) 
                     border: 0,
                     p: 0,
                     cursor: 'pointer',
-                    bgcolor: active ? '#D96B43' : 'rgba(44, 26, 20, 0.24)',
+                    bgcolor: active ? '#D96B43' : 'surface.outline',
                     transition: 'width 0.3s ease, background-color 0.3s ease',
                     '&:hover': {
-                      bgcolor: active ? '#D96B43' : 'rgba(44, 26, 20, 0.48)',
+                      bgcolor: active ? '#D96B43' : 'text.secondary',
                     },
                   }}
                 />

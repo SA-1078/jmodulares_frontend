@@ -19,6 +19,7 @@ export function CompareProductHeader({ product }: { product: Product }) {
           top: 6,
           right: 6,
           bgcolor: 'rgba(255, 255, 255, 0.94)',
+          color: '#2C1A14',
           '&:hover': { bgcolor: '#FFFFFF' },
         }}
       >

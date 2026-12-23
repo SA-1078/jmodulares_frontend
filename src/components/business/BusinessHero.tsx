@@ -3,7 +3,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 export function BusinessHero({ whatsappHref }: { whatsappHref: string | null }) {
   return (
-    <Box sx={{ bgcolor: '#2C1A14', color: '#FAF5EC', py: { xs: 5, md: 8 } }}>
+    <Box sx={{ bgcolor: 'surface.brand', color: '#FAF5EC', py: { xs: 5, md: 8 } }}>
       <Container maxWidth="lg">
         <Typography
           variant="h1"
