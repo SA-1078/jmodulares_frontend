@@ -14,6 +14,7 @@ import {
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { Link as RouterLink } from 'react-router-dom';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { PrivacyNotice } from '../../components/legal/PrivacyNotice';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { useLeadSubmit } from '../../hooks/useLeadSubmit';
 import { buildWhatsappLink } from '../../utils/whatsapp';
@@ -147,6 +148,7 @@ export function ContactPage() {
                   value={mensaje}
                   onChange={(e) => setMensaje(e.target.value)}
                 />
+                <PrivacyNotice purpose="Usaremos tus datos solo para responderte." />
                 <Box>
                   <Button
                     type="submit"

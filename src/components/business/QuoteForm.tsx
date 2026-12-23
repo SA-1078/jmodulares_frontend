@@ -14,6 +14,7 @@ import {
   EMPTY_QUOTE,
   type QuoteForm as QuoteFormState,
 } from '../../utils/quote';
+import { PrivacyNotice } from '../legal/PrivacyNotice';
 
 const TEXT_FIELDS: Array<{
   key: keyof QuoteFormState;
@@ -146,6 +147,9 @@ export function QuoteForm({ models }: { models: string[] }) {
             value={form.detalles}
             onChange={(e) => set('detalles', e.target.value)}
           />
+        </Grid>
+        <Grid size={{ xs: 12 }}>
+          <PrivacyNotice purpose="Usaremos tus datos para preparar y enviarte la cotización." />
         </Grid>
       </Grid>
       {done && (

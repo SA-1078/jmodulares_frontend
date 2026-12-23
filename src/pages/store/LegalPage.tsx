@@ -73,9 +73,23 @@ export function LegalPage({ type }: LegalPageProps) {
                 >
                   {section.heading}
                 </Typography>
-                <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.75 }}>
-                  {section.body}
-                </Typography>
+                {section.body && (
+                  <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.75 }}>
+                    {section.body}
+                  </Typography>
+                )}
+                {section.items && (
+                  <Box
+                    component="ul"
+                    sx={{ color: 'text.secondary', lineHeight: 1.75, pl: 2.5, my: 0.5 }}
+                  >
+                    {section.items.map((item) => (
+                      <Box component="li" key={item} sx={{ mb: 0.75 }}>
+                        {item}
+                      </Box>
+                    ))}
+                  </Box>
+                )}
               </Box>
             ))}
           </Stack>

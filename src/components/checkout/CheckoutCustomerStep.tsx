@@ -9,6 +9,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { PrivacyNotice } from '../legal/PrivacyNotice';
 
 export interface CustomerFormState {
   cliente_nombre: string;
@@ -120,6 +121,8 @@ export function CheckoutCustomerStep({ value, onChange, onBack, onNext }: Props)
           </Grid>
         )}
       </Grid>
+
+      <PrivacyNotice purpose="Los datos del pedido se conservan al menos 7 años por obligación tributaria." />
 
       <Stack direction="row" justifyContent="space-between">
         <Button variant="outlined" onClick={onBack}>

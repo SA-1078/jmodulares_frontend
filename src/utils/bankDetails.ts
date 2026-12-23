@@ -5,6 +5,12 @@ export interface BankRow {
   value: string;
 }
 
+/** RUC o cédula de la tienda, o vacío si aún no se configuró uno real. */
+export function getConfiguredRuc(bank: StoreConfig['datos_bancarios']): string {
+  const value = bank?.ruc_cedula?.trim() ?? '';
+  return /^\d{10}(\d{3})?$/.test(value) ? value : '';
+}
+
 /** Datos para transferir, o [] si la tienda aún no configuró su cuenta. */
 export function getBankRows(bank: StoreConfig['datos_bancarios']): BankRow[] {
   if (!bank?.numero_cuenta?.trim()) return [];

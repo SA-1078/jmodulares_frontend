@@ -1,4 +1,6 @@
 import type { StoreConfig } from '../../types/models';
+import { getConfiguredRuc } from '../../utils/bankDetails';
+import { buildPrivacyPolicy } from './privacyPolicy';
 
 export type LegalDocType =
   | 'terminos_condiciones'
@@ -9,7 +11,7 @@ export interface LegalMeta {
   title: string;
   subtitle: string;
   seoDescription: string;
-  sections: Array<{ heading: string; body: string }>;
+  sections: Array<{ heading: string; body?: string; items?: string[] }>;
 }
 
 export function buildLegalDocument(
@@ -20,7 +22,7 @@ export function buildLegalDocument(
   const email = config.email_contacto || 'nuestro correo de atención';
   const address = config.direccion_local || 'Ecuador';
   const iva = Number(config.iva_porcentaje ?? 15);
-  const ruc = config.datos_bancarios?.ruc_cedula || 'registrado ante el SRI';
+  const ruc = getConfiguredRuc(config.datos_bancarios) || 'registrado ante el SRI';
 
   if (type === 'terminos_condiciones') {
     return {
@@ -52,31 +54,7 @@ export function buildLegalDocument(
     };
   }
 
-  if (type === 'politica_privacidad') {
-    return {
-      title: 'Política de Privacidad y Protección de Datos',
-      subtitle: 'Tratamiento de datos personales conforme a la LOPDP del Ecuador',
-      seoDescription: `Política de privacidad y tratamiento de datos personales de ${store}.`,
-      sections: [
-        {
-          heading: '1. Responsable del tratamiento',
-          body: `${store} (ubicado en ${address}, correo ${email}) es responsable del tratamiento legítimo, confidencial y seguro de los datos personales que proporcionas al registrarte o comprar.`,
-        },
-        {
-          heading: '2. Datos que recopilamos y finalidad',
-          body: `Recopilamos únicamente los datos necesarios para procesar tus pedidos, emitir comprobantes, coordinar entregas y brindar soporte postventa: nombre, correo electrónico, teléfono, identificación (Cédula/RUC), razón social y dirección de entrega.`,
-        },
-        {
-          heading: '3. Seguridad de pagos',
-          body: `${store} no almacena números de tarjetas de crédito ni códigos CVV. Todas las transacciones con tarjeta son procesadas directamente mediante los canales cifrados de Payphone Ecuador.`,
-        },
-        {
-          heading: '4. Derechos del titular (ARCO / LOPDP)',
-          body: `De conformidad con la Ley Orgánica de Protección de Datos Personales del Ecuador, puedes solicitar acceso, rectificación, actualización o eliminación de tus datos escribiendo a ${email} o actualizando tu perfil en la sección Mi Cuenta.`,
-        },
-      ],
-    };
-  }
+  if (type === 'politica_privacidad') return buildPrivacyPolicy(config);
 
   return {
     title: 'Política de Garantía, Cambios y Devoluciones',

@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { PrivacyNotice } from '../../components/legal/PrivacyNotice';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../api/http';
 
@@ -137,6 +138,9 @@ export function AuthPage() {
                   ¿Olvidaste tu contraseña?
                 </Link>
               </Box>
+            )}
+            {tab === 1 && (
+              <PrivacyNotice purpose="Usaremos tus datos para crear tu cuenta y gestionar tus pedidos." />
             )}
             <Button
               type="submit"

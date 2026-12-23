@@ -66,7 +66,10 @@ export function AdminUsersPage() {
 
   const handleDelete = async (u: User) => {
     if (u.id_usuario === currentUser?.id_usuario) return;
-    if (!window.confirm(`¿Eliminar al usuario "${u.nombre}" (${u.email})?`)) return;
+    const confirmed = window.confirm(
+      `¿Eliminar al usuario "${u.nombre}" (${u.email})?\n\nTambién se borran su carrito y su historial, y sus reseñas quedan sin nombre. Los pedidos se conservan por obligación tributaria. No se puede deshacer.`,
+    );
+    if (!confirmed) return;
     setNotice('');
     const ok = await run(
       () => deleteUserApi(u.id_usuario),

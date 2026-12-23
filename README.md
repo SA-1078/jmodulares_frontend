@@ -16,7 +16,7 @@ Tienda online y panel administrativo de **JModulares** (venta de sillas en Ecuad
   - Autenticación (`/login`, `/login?modo=registro`) y recuperación de contraseña por correo (`/recuperar-clave`).
   - **Mi Cuenta (`/mi-cuenta`)**: secciones de datos personales, facturación (cédula, RUC o pasaporte), entrega y contraseña, enlazables con `?seccion=`. Cada una se guarda por separado.
   - **Mis Pedidos (`/mis-pedidos`)** y **Rastreo (`/rastrear`)**: protegidos por JWT y propietarios de orden, con descarga autenticada de comprobante PDF.
-- **Páginas legales y corporativas**: `/terminos`, `/privacidad` (LOPDP Ecuador), `/garantia-devoluciones`, cotización por volumen en `/empresas`, consultas en `/contacto` y `/preguntas-frecuentes`, que se administra en `/admin/preguntas`.
+- **Páginas legales y corporativas**: `/terminos`, `/privacidad` (LOPDP Ecuador; el texto está en `src/components/legal/privacyPolicy.ts` y debe actualizarse si se guarda un dato nuevo o cambia un proveedor), `/garantia-devoluciones`, cotización por volumen en `/empresas`, consultas en `/contacto` y `/preguntas-frecuentes`, que se administra en `/admin/preguntas`.
 
 ### Panel Administrativo (`/admin`)
 - **Dashboard y Reportes (`/admin`)**: KPIs, gráficas de ingresos por fecha, top 5 sillas más vendidas, desglose por método de pago/estado, filtros de rango de fechas, alertas de stock bajo y exportación CSV.

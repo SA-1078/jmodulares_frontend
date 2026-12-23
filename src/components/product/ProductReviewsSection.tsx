@@ -12,6 +12,7 @@ import {
 import { addProductComment } from '../../api/catalog.api';
 import type { CommentItem } from '../../types/models';
 import { DISPLAY_FONT } from '../../theme/theme';
+import { PrivacyNotice } from '../legal/PrivacyNotice';
 
 interface ProductReviewsSectionProps {
   productId: number;
@@ -143,6 +144,7 @@ export function ProductReviewsSection({
               onChange={(e) => setText(e.target.value)}
               required
             />
+            <PrivacyNotice purpose="Tu nombre y tu comentario se publicarán en esta página." />
             <Button type="submit" variant="contained" disabled={submitting}>
               Publicar reseña
             </Button>

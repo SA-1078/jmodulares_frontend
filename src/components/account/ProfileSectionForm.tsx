@@ -1,10 +1,19 @@
 import type { useProfileForm } from '../../hooks/useProfileForm';
 import type { ProfileSection } from '../../utils/accountProfile';
 import { getIdentificationError } from '../../utils/identification';
+import { PrivacyNotice } from '../legal/PrivacyNotice';
 import { AccountSectionForm } from './AccountSectionForm';
 import { BillingFields } from './BillingFields';
 import { DeliveryFields } from './DeliveryFields';
 import { PersonalFields } from './PersonalFields';
+
+const PRIVACY: Record<ProfileSection, string> = {
+  datos: 'Guardamos estos datos mientras tengas la cuenta.',
+  facturacion:
+    'Es opcional: se guarda en tu cuenta y puedes borrarlo cuando quieras.',
+  entrega:
+    'Es opcional: se guarda en tu cuenta y puedes borrarla cuando quieras.',
+};
 
 const TEXTS: Record<ProfileSection, { title: string; description: string }> = {
   datos: {
@@ -58,6 +67,7 @@ export function ProfileSectionForm({ section, email, form }: Props) {
       {section === 'entrega' && (
         <DeliveryFields values={values} onChange={change} />
       )}
+      <PrivacyNotice purpose={PRIVACY[section]} />
     </AccountSectionForm>
   );
 }
