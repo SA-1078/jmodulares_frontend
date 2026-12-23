@@ -1,27 +1,115 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { StoreLayout } from './components/layout/StoreLayout';
+import { PageErrorBoundary } from './components/layout/PageErrorBoundary';
+import { PageLoader } from './components/layout/PageLoader';
 import { HomePage } from './pages/store/HomePage';
-import { CatalogPage } from './pages/store/CatalogPage';
-import { ProductDetailPage } from './pages/store/ProductDetailPage';
-import { CheckoutPage } from './pages/store/CheckoutPage';
-import { PaymentResponsePage } from './pages/store/PaymentResponsePage';
-import { TrackOrderPage } from './pages/store/TrackOrderPage';
-import { ContactPage } from './pages/store/ContactPage';
-import { AuthPage } from './pages/store/AuthPage';
-import { ForgotPasswordPage } from './pages/store/ForgotPasswordPage';
-import { AccountProfilePage } from './pages/store/AccountProfilePage';
-import { LegalPage } from './pages/store/LegalPage';
-import { MyOrdersPage } from './pages/store/MyOrdersPage';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
-import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
-import { AdminProductsPage } from './pages/admin/AdminProductsPage';
-import { AdminInventoryPage } from './pages/admin/AdminInventoryPage';
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
-import { AdminReviewsPage } from './pages/admin/AdminReviewsPage';
-import { AdminUsersPage } from './pages/admin/AdminUsersPage';
-import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
-import { AdminLeadsPage } from './pages/admin/AdminLeadsPage';
+import { lazyPage } from './utils/lazyPage';
+
+// Solo la portada va en la descarga inicial.
+const ChairGuidePage = lazyPage(
+  () => import('./pages/store/ChairGuidePage'),
+  'ChairGuidePage',
+);
+const ComparePage = lazyPage(
+  () => import('./pages/store/ComparePage'),
+  'ComparePage',
+);
+const FavoritesPage = lazyPage(
+  () => import('./pages/store/FavoritesPage'),
+  'FavoritesPage',
+);
+const CatalogPage = lazyPage(
+  () => import('./pages/store/CatalogPage'),
+  'CatalogPage',
+);
+const ProductDetailPage = lazyPage(
+  () => import('./pages/store/ProductDetailPage'),
+  'ProductDetailPage',
+);
+const CheckoutPage = lazyPage(
+  () => import('./pages/store/CheckoutPage'),
+  'CheckoutPage',
+);
+const PaymentResponsePage = lazyPage(
+  () => import('./pages/store/PaymentResponsePage'),
+  'PaymentResponsePage',
+);
+const TrackOrderPage = lazyPage(
+  () => import('./pages/store/TrackOrderPage'),
+  'TrackOrderPage',
+);
+const BusinessPage = lazyPage(
+  () => import('./pages/store/BusinessPage'),
+  'BusinessPage',
+);
+const ContactPage = lazyPage(
+  () => import('./pages/store/ContactPage'),
+  'ContactPage',
+);
+const FaqPage = lazyPage(() => import('./pages/store/FaqPage'), 'FaqPage');
+const NotFoundPage = lazyPage(
+  () => import('./pages/store/NotFoundPage'),
+  'NotFoundPage',
+);
+const AuthPage = lazyPage(() => import('./pages/store/AuthPage'), 'AuthPage');
+const ForgotPasswordPage = lazyPage(
+  () => import('./pages/store/ForgotPasswordPage'),
+  'ForgotPasswordPage',
+);
+const AccountProfilePage = lazyPage(
+  () => import('./pages/store/AccountProfilePage'),
+  'AccountProfilePage',
+);
+const LegalPage = lazyPage(
+  () => import('./pages/store/LegalPage'),
+  'LegalPage',
+);
+const MyOrdersPage = lazyPage(
+  () => import('./pages/store/MyOrdersPage'),
+  'MyOrdersPage',
+);
+const AdminLayout = lazyPage(() => import('./components/admin/AdminLayout'), 'AdminLayout');
+const AdminDashboardPage = lazyPage(
+  () => import('./pages/admin/AdminDashboardPage'),
+  'AdminDashboardPage',
+);
+const AdminCategoriesPage = lazyPage(
+  () => import('./pages/admin/AdminCategoriesPage'),
+  'AdminCategoriesPage',
+);
+const AdminProductsPage = lazyPage(
+  () => import('./pages/admin/AdminProductsPage'),
+  'AdminProductsPage',
+);
+const AdminInventoryPage = lazyPage(
+  () => import('./pages/admin/AdminInventoryPage'),
+  'AdminInventoryPage',
+);
+const AdminOrdersPage = lazyPage(
+  () => import('./pages/admin/AdminOrdersPage'),
+  'AdminOrdersPage',
+);
+const AdminReviewsPage = lazyPage(
+  () => import('./pages/admin/AdminReviewsPage'),
+  'AdminReviewsPage',
+);
+const AdminUsersPage = lazyPage(
+  () => import('./pages/admin/AdminUsersPage'),
+  'AdminUsersPage',
+);
+const AdminSettingsPage = lazyPage(
+  () => import('./pages/admin/AdminSettingsPage'),
+  'AdminSettingsPage',
+);
+const AdminLeadsPage = lazyPage(
+  () => import('./pages/admin/AdminLeadsPage'),
+  'AdminLeadsPage',
+);
+const AdminFaqPage = lazyPage(
+  () => import('./pages/admin/AdminFaqPage'),
+  'AdminFaqPage',
+);
 
 export function App() {
   return (
@@ -34,7 +122,12 @@ export function App() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/pago/respuesta" element={<PaymentResponsePage />} />
           <Route path="/rastrear" element={<TrackOrderPage />} />
+          <Route path="/favoritos" element={<FavoritesPage />} />
+          <Route path="/comparar" element={<ComparePage />} />
+          <Route path="/elegir-silla" element={<ChairGuidePage />} />
+          <Route path="/empresas" element={<BusinessPage />} />
           <Route path="/contacto" element={<ContactPage />} />
+          <Route path="/preguntas-frecuentes" element={<FaqPage />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/recuperar-clave" element={<ForgotPasswordPage />} />
           <Route path="/mi-cuenta" element={<AccountProfilePage />} />
@@ -42,9 +135,19 @@ export function App() {
           <Route path="/terminos" element={<LegalPage type="terminos_condiciones" />} />
           <Route path="/privacidad" element={<LegalPage type="politica_privacidad" />} />
           <Route path="/garantia-devoluciones" element={<LegalPage type="garantia_devoluciones" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route
+          path="/admin"
+          element={
+            <PageErrorBoundary resetKey="admin">
+              <Suspense fallback={<PageLoader />}>
+                <AdminLayout />
+              </Suspense>
+            </PageErrorBoundary>
+          }
+        >
           <Route index element={<AdminDashboardPage />} />
           <Route path="categorias" element={<AdminCategoriesPage />} />
           <Route path="productos" element={<AdminProductsPage />} />
@@ -54,9 +157,8 @@ export function App() {
           <Route path="usuarios" element={<AdminUsersPage />} />
           <Route path="configuracion" element={<AdminSettingsPage />} />
           <Route path="leads" element={<AdminLeadsPage />} />
+          <Route path="preguntas" element={<AdminFaqPage />} />
         </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

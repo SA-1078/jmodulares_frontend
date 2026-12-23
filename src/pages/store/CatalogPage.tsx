@@ -1,76 +1,48 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import {
-  Box,
-  CircularProgress,
-  Container,
-  Pagination,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { fetchCategories, fetchProducts } from '../../api/catalog.api';
-import { SeoHead } from '../../components/seo/SeoHead';
-import { CatalogFilterBar } from '../../components/catalog/CatalogFilterBar';
-import { ProductCard } from '../../components/catalog/ProductCard';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Box, Container, Link, Paper, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { fetchCategories } from '../../api/catalog.api';
+import { ActiveFilterChips } from '../../components/catalog/ActiveFilterChips';
+import { CatalogFiltersDrawer } from '../../components/catalog/CatalogFiltersDrawer';
+import { CatalogFiltersPanel } from '../../components/catalog/CatalogFiltersPanel';
+import { CatalogResults } from '../../components/catalog/CatalogResults';
+import { CatalogToolbar } from '../../components/catalog/CatalogToolbar';
+import { CategoryChips } from '../../components/catalog/CategoryChips';
 import { CorporateVolumeBanner } from '../../components/home/CorporateVolumeBanner';
-import type { Category, Product } from '../../types/models';
+import { SeoHead } from '../../components/seo/SeoHead';
+import { useCatalogFacets } from '../../hooks/useCatalogFacets';
+import { useCatalogFilters } from '../../hooks/useCatalogFilters';
+import { useCatalogProducts } from '../../hooks/useCatalogProducts';
+import type { Category } from '../../types/models';
+import { NO_FILTERS } from '../../utils/catalogFilters';
 
 export function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { filters, updateFilters } = useCatalogFilters();
+  const facets = useCatalogFacets(filters.categoria);
+  const { products, totalItems, totalPages, loading, failed } =
+    useCatalogProducts(filters);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [totalItems, setTotalItems] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  const selectedCategory = searchParams.get('categoria') || '';
-  const enOferta =
-    searchParams.get('enOferta') || searchParams.get('ofertas') || '';
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [sort, setSort] = useState('recientes');
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [page, setPage] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void fetchCategories().then(setCategories);
+    void fetchCategories()
+      .then(setCategories)
+      .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetchProducts({
-      page,
-      limit: 12,
-      categoriaSlug: selectedCategory || undefined,
-      search: search.trim() || undefined,
-      enOferta: enOferta || undefined,
-      soloDisponibles: onlyAvailable ? 'true' : undefined,
-      sort,
-    })
-      .then((res) => {
-        if (!active) return;
-        setProducts(res.items || []);
-        setTotalItems(res.meta?.totalItems || res.items?.length || 0);
-        setTotalPages(res.meta?.totalPages || 1);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+  const handleSearch = useCallback(
+    (search: string) => updateFilters({ search }, { replace: true }),
+    [updateFilters],
+  );
 
-    return () => {
-      active = false;
-    };
-  }, [page, selectedCategory, search, sort, onlyAvailable, enOferta]);
-
-  function handleSelectCategory(slug: string) {
-    setPage(1);
-    const next = new URLSearchParams(searchParams);
-    if (slug) next.set('categoria', slug);
-    else next.delete('categoria');
-    next.delete('enOferta');
-    next.delete('ofertas');
-    setSearchParams(next);
-  }
+  const filtersPanel = (
+    <CatalogFiltersPanel
+      facets={facets}
+      filters={filters}
+      onChange={updateFilters}
+    />
+  );
 
   return (
     <>
@@ -79,92 +51,98 @@ export function CatalogPage() {
         description="Filtra sillas ergonómicas, ejecutivas, de oficina, gamer y de comedor por color, material y precio."
       />
 
-      <Box sx={{ bgcolor: '#2C1A14', color: '#FAF5EC', py: { xs: 5, md: 6 } }}>
+      <Box
+        sx={{ bgcolor: '#2C1A14', color: '#FAF5EC', py: { xs: 3, md: 6 } }}
+      >
         <Container maxWidth="lg">
-          <Typography variant="overline" sx={{ color: '#F3C8A8', fontWeight: 700 }}>
-            NUESTRA VITRINA
-          </Typography>
           <Typography
             variant="h2"
-            sx={{ fontSize: { xs: '2.2rem', md: '3rem' }, mb: 1 }}
+            component="h1"
+            sx={{ fontSize: { xs: '2rem', md: '3rem' }, mb: 1 }}
           >
             La tienda de sillas
           </Typography>
-          <Typography variant="body1" sx={{ color: 'rgba(250,245,236,0.82)', maxWidth: 520 }}>
-            Elige por categoría, color o ergonomía. Envío seguro a todo el Ecuador o retiro en local.
-          </Typography>
           <Typography
-            variant="caption"
-            sx={{ display: 'block', mt: 2, letterSpacing: '0.12em', color: '#F3C8A8' }}
+            variant="body1"
+            sx={{ color: 'rgba(250,245,236,0.82)', maxWidth: 520 }}
           >
-            {totalItems} SILLAS DISPONIBLES
+            Elige por precio, color o material. Envío a todo el Ecuador o retiro
+            en local.{' '}
+            <Link component={RouterLink} to="/elegir-silla" color="inherit">
+              ¿No sabes cuál elegir?
+            </Link>
           </Typography>
         </Container>
       </Box>
 
-      <Container maxWidth="lg" sx={{ py: 5 }}>
-        <CatalogFilterBar
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 5 } }}>
+        <CategoryChips
           categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCategory}
-          search={search}
-          onSearchChange={(val) => {
-            setPage(1);
-            setSearch(val);
-          }}
-          sort={sort}
-          onSortChange={setSort}
-          onlyAvailable={onlyAvailable}
-          onOnlyAvailableChange={(val) => {
-            setPage(1);
-            setOnlyAvailable(val);
-          }}
+          selected={filters.categoria}
+          onSelect={(categoria) => updateFilters({ categoria })}
+        />
+        <CatalogToolbar
+          filters={filters}
+          onSearch={handleSearch}
+          onSortChange={(sort) => updateFilters({ sort })}
+          onOpenFilters={() => setDrawerOpen(true)}
         />
 
-        {loading ? (
-          <Stack alignItems="center" sx={{ py: 8 }}>
-            <CircularProgress color="secondary" />
-          </Stack>
-        ) : products.length === 0 ? (
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Typography variant="h5" sx={{ mb: 1 }}>
-              No encontramos sillas con esos filtros
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Intenta cambiar la categoría o limpiar el término de búsqueda.
-            </Typography>
-          </Box>
-        ) : (
-          <>
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, 1fr)',
-                  md: 'repeat(4, 1fr)',
-                },
-                gap: 2.5,
-              }}
+        <Box
+          ref={resultsRef}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '250px minmax(0, 1fr)' },
+            gap: 3,
+            alignItems: 'start',
+            scrollMarginTop: 90,
+          }}
+        >
+          <Paper
+            component="aside"
+            aria-label="Filtros"
+            variant="outlined"
+            sx={{ display: { xs: 'none', md: 'block' }, p: 2.5 }}
+          >
+            {filtersPanel}
+          </Paper>
+          <Box>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              aria-live="polite"
+              sx={{ mb: 1.5 }}
             >
-              {products.map((chair) => (
-                <ProductCard key={chair.id_producto} product={chair} />
-              ))}
-            </Box>
-
-            {totalPages > 1 && (
-              <Stack alignItems="center" sx={{ mt: 5 }}>
-                <Pagination
-                  count={totalPages}
-                  page={page}
-                  onChange={(_e, val) => setPage(val)}
-                  color="primary"
-                />
-              </Stack>
-            )}
-          </>
-        )}
+              {loading
+                ? 'Buscando sillas...'
+                : `${totalItems} ${totalItems === 1 ? 'silla' : 'sillas'}`}
+            </Typography>
+            <ActiveFilterChips filters={filters} onChange={updateFilters} />
+            <CatalogResults
+              products={products}
+              loading={loading}
+              failed={failed}
+              page={filters.pagina}
+              totalPages={totalPages}
+              onPageChange={(pagina) => {
+                updateFilters({ pagina });
+                resultsRef.current?.scrollIntoView();
+              }}
+              onClear={() => updateFilters({ ...NO_FILTERS, categoria: '' })}
+            />
+          </Box>
+        </Box>
       </Container>
+
+      <CatalogFiltersDrawer
+        open={drawerOpen}
+        resultCount={totalItems}
+        loading={loading}
+        onClose={() => setDrawerOpen(false)}
+        onClear={() => updateFilters(NO_FILTERS)}
+      >
+        {filtersPanel}
+      </CatalogFiltersDrawer>
 
       <CorporateVolumeBanner />
     </>

@@ -103,7 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    const activeToken = token || localStorage.getItem('jm_token');
+    // Tras cambiar la contraseña, el token vigente es el guardado, no el del estado.
+    const activeToken = localStorage.getItem('jm_token') || token;
     localStorage.removeItem('jm_token');
     setToken(null);
     setUser(null);

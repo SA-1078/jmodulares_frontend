@@ -8,5 +8,13 @@ export default defineConfig({
   },
   build: {
     sourcemap: false, // Garantiza que no se generen archivos .map
+    rollupOptions: {
+      output: {
+        // Cambian poco: el navegador las conserva entre versiones de la tienda.
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom', 'axios'],
+        },
+      },
+    },
   },
 });

@@ -27,12 +27,14 @@ import {
 } from '../../api/admin-entities.api';
 import { resolveAssetUrl } from '../../api/http';
 import { CategoryFormDialog } from '../../components/admin/CategoryFormDialog';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
+  const { error, run } = useAdminAction();
 
   const load = async () => {
     setCategories(await fetchCategories());
@@ -50,14 +52,19 @@ export function AdminCategoriesPage() {
       await createCategoryApi(payload);
       setNotice('Categoría creada. Ya aparece en el carrusel del Home y en el catálogo.');
     }
-    await load();
+    await load().catch(() => {});
   };
 
   const handleDelete = async (cat: Category) => {
     if (!window.confirm(`¿Eliminar la categoría "${cat.nombre}"?`)) return;
-    await deleteCategoryApi(cat.id_categoria);
+    setNotice('');
+    const ok = await run(
+      () => deleteCategoryApi(cat.id_categoria),
+      'No se pudo eliminar la categoría.',
+    );
+    if (!ok) return;
     setNotice(`Categoría "${cat.nombre}" eliminada.`);
-    await load();
+    await load().catch(() => {});
   };
 
   return (
@@ -88,6 +95,7 @@ export function AdminCategoriesPage() {
       </Stack>
 
       {notice && <Alert severity="success">{notice}</Alert>}
+      {error && <Alert severity="error">{error}</Alert>}
 
       <Paper variant="outlined">
         <TableContainer>

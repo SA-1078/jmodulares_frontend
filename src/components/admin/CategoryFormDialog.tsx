@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -12,6 +13,11 @@ import {
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import type { Category } from '../../types/models';
 import { uploadProductImage } from '../../api/catalog.api';
+import {
+  IMAGE_ACCEPT,
+  IMAGE_UPLOAD_ERROR,
+  useAdminAction,
+} from '../../hooks/useAdminAction';
 
 interface Props {
   open: boolean;
@@ -29,8 +35,10 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
   const [colorTexto, setColorTexto] = useState('#2C1A14');
   const [orden, setOrden] = useState('0');
   const [uploading, setUploading] = useState(false);
+  const { error, busy, run, clearError } = useAdminAction();
 
   useEffect(() => {
+    clearError();
     if (category) {
       setNombre(category.nombre);
       setSlug(category.slug);
@@ -48,35 +56,37 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
       setColorTexto('#2C1A14');
       setOrden('0');
     }
-  }, [category, open]);
+  }, [category, open, clearError]);
 
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const input = e.target;
     setUploading(true);
-    try {
-      const url = await uploadProductImage(file);
-      setImagenUrl(url);
-    } finally {
-      setUploading(false);
-    }
+    await run(
+      async () => setImagenUrl(await uploadProductImage(file)),
+      IMAGE_UPLOAD_ERROR,
+    );
+    setUploading(false);
+    input.value = '';
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await onSave(
-      {
-        nombre,
-        slug: slug.trim() || undefined,
-        descripcion: descripcion.trim() || undefined,
-        imagen_url: imagenUrl.trim() || undefined,
-        color_fondo: colorFondo,
-        color_texto: colorTexto,
-        orden: Number(orden) || 0,
-      },
-      category?.id_categoria,
+    const payload = {
+      nombre,
+      slug: slug.trim() || undefined,
+      descripcion: descripcion.trim() || undefined,
+      imagen_url: imagenUrl.trim() || undefined,
+      color_fondo: colorFondo,
+      color_texto: colorTexto,
+      orden: Number(orden) || 0,
+    };
+    const saved = await run(
+      () => onSave(payload, category?.id_categoria),
+      'No se pudo guardar la categoría.',
     );
-    onClose();
+    if (saved) onClose();
   };
 
   return (
@@ -92,6 +102,7 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
                 fullWidth
                 required
                 label="Nombre"
+                slotProps={{ htmlInput: { maxLength: 100 } }}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
               />
@@ -109,6 +120,7 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
               <TextField
                 fullWidth
                 label="Slug (opcional, se genera automático)"
+                slotProps={{ htmlInput: { maxLength: 120 } }}
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
               />
@@ -141,7 +153,7 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
                 sx={{ height: 56 }}
               >
                 {uploading ? 'Subiendo...' : 'Subir'}
-                <input type="file" hidden accept="image/*" onChange={handleUpload} />
+                <input type="file" hidden accept={IMAGE_ACCEPT} onChange={handleUpload} />
               </Button>
             </Grid>
             <Grid size={{ xs: 6 }}>
@@ -164,9 +176,10 @@ export function CategoryFormDialog({ open, category, onClose, onSave }: Props) {
             </Grid>
           </Grid>
         </DialogContent>
+        {error && <Alert severity="error">{error}</Alert>}
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={onClose}>Cancelar</Button>
-          <Button type="submit" variant="contained" color="secondary">
+          <Button type="submit" variant="contained" color="secondary" disabled={busy}>
             Guardar categoría
           </Button>
         </DialogActions>

@@ -71,13 +71,16 @@ export function Footer() {
               <Link component={RouterLink} to="/tienda" color="inherit" underline="hover">
                 Toda la tienda
               </Link>
+              <Link component={RouterLink} to="/elegir-silla" color="inherit" underline="hover">
+                ¿Qué silla necesito?
+              </Link>
               <Link component={RouterLink} to="/tienda?categoria=ergonomicas" color="inherit" underline="hover">
                 Sillas Ergonómicas
               </Link>
               <Link component={RouterLink} to="/tienda?categoria=ejecutivas" color="inherit" underline="hover">
                 Sillas Ejecutivas
               </Link>
-              <Link component={RouterLink} to="/contacto" color="inherit" underline="hover">
+              <Link component={RouterLink} to="/empresas" color="inherit" underline="hover">
                 Cotización Empresas
               </Link>
             </Stack>
@@ -99,6 +102,12 @@ export function Footer() {
               </Link>
               <Link component={RouterLink} to="/mis-pedidos" color="inherit" underline="hover">
                 Mis pedidos
+              </Link>
+              <Link component={RouterLink} to="/preguntas-frecuentes" color="inherit" underline="hover">
+                Preguntas frecuentes
+              </Link>
+              <Link component={RouterLink} to="/contacto" color="inherit" underline="hover">
+                Contacto
               </Link>
             </Stack>
           </Box>

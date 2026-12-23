@@ -27,6 +27,7 @@ import {
   isDeletableOrderStatus,
   requiresTransitionReason,
 } from '../../utils/orderStatus';
+import { toEcuadorDay } from '../../utils/ecuadorDate';
 
 export function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -58,7 +59,7 @@ export function AdminOrdersPage() {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
       if (statusFilter !== 'TODOS' && o.estado !== statusFilter) return false;
-      const day = new Date(o.fecha_venta).toISOString().slice(0, 10);
+      const day = toEcuadorDay(o.fecha_venta);
       if (fromDate && day < fromDate) return false;
       if (toDate && day > toDate) return false;
       if (!q) return true;

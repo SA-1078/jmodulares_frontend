@@ -26,11 +26,10 @@ import type {
   SalesAnalytics,
 } from '../../types/models';
 import { AdminAnalyticsCharts } from '../../components/admin/AdminAnalyticsCharts';
+import { DAY_MS, toEcuadorDay } from '../../utils/ecuadorDate';
 
 function daysAgoIso(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+  return toEcuadorDay(Date.now() - days * DAY_MS);
 }
 
 export function AdminDashboardPage() {
@@ -60,7 +59,7 @@ export function AdminDashboardPage() {
       setTo('');
     } else {
       setFrom(daysAgoIso(days));
-      setTo(new Date().toISOString().slice(0, 10));
+      setTo(daysAgoIso(0));
     }
   };
 

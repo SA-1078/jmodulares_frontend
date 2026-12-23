@@ -146,10 +146,10 @@ export function AccountProfilePage() {
           <Box component="form" onSubmit={handleSaveProfile}>
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required label="Nombre completo" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                <TextField fullWidth required label="Nombre completo" slotProps={{ htmlInput: { maxLength: 100 } }} value={nombre} onChange={(e) => setNombre(e.target.value)} />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required label="Teléfono / WhatsApp" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                <TextField fullWidth required label="Teléfono / WhatsApp" slotProps={{ htmlInput: { maxLength: 20 } }} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
               </Grid>
 
               <Grid size={{ xs: 12 }}>
@@ -163,23 +163,23 @@ export function AccountProfilePage() {
                 </Select>
               </Grid>
               <Grid size={{ xs: 12, sm: 8 }}>
-                <TextField fullWidth label="Número de Cédula / RUC" value={identificacion} onChange={(e) => setIdentificacion(e.target.value)} />
+                <TextField fullWidth label="Número de Cédula / RUC" slotProps={{ htmlInput: { maxLength: 30 } }} value={identificacion} onChange={(e) => setIdentificacion(e.target.value)} />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <TextField fullWidth label="Razón social (opcional para empresas)" value={razonSocial} onChange={(e) => setRazonSocial(e.target.value)} />
+                <TextField fullWidth label="Razón social (opcional para empresas)" slotProps={{ htmlInput: { maxLength: 160 } }} value={razonSocial} onChange={(e) => setRazonSocial(e.target.value)} />
               </Grid>
 
               <Grid size={{ xs: 12 }}>
                 <Divider sx={{ my: 0.5 }}>Dirección predeterminada</Divider>
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth label="Provincia" value={provincia} onChange={(e) => setProvincia(e.target.value)} />
+                <TextField fullWidth label="Provincia" slotProps={{ htmlInput: { maxLength: 100 } }} value={provincia} onChange={(e) => setProvincia(e.target.value)} />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth label="Ciudad" value={ciudad} onChange={(e) => setCiudad(e.target.value)} />
+                <TextField fullWidth label="Ciudad" slotProps={{ htmlInput: { maxLength: 100 } }} value={ciudad} onChange={(e) => setCiudad(e.target.value)} />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <TextField fullWidth label="Dirección exacta y referencia" value={direccion} onChange={(e) => setDireccion(e.target.value)} />
+                <TextField fullWidth label="Dirección exacta y referencia" slotProps={{ htmlInput: { maxLength: 400 } }} value={direccion} onChange={(e) => setDireccion(e.target.value)} />
               </Grid>
               <Grid size={{ xs: 12 }}>
                 <Button type="submit" variant="contained" color="secondary" disabled={savingProfile}>

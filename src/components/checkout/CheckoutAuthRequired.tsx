@@ -1,6 +1,5 @@
 import { Button, Container, Paper, Stack, Typography } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { Link as RouterLink } from 'react-router-dom';
 
 export function CheckoutAuthRequired() {
@@ -29,49 +28,6 @@ export function CheckoutAuthRequired() {
             variant="outlined"
           >
             Crear cuenta
-          </Button>
-        </Stack>
-      </Paper>
-    </Container>
-  );
-}
-
-export function CheckoutCompletedCard({
-  codigoOrden,
-  whatsappUrl,
-}: {
-  codigoOrden: string;
-  whatsappUrl?: string;
-}) {
-  return (
-    <Container maxWidth="sm" sx={{ py: 8 }}>
-      <Paper sx={{ p: 4, textAlign: 'center' }}>
-        <Typography variant="h4" sx={{ mb: 1.5 }}>
-          ¡Pedido registrado!
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-          Tu código de seguimiento es <strong>{codigoOrden}</strong>.
-        </Typography>
-        <Stack spacing={1.5}>
-          {whatsappUrl && (
-            <Button
-              variant="contained"
-              color="success"
-              size="large"
-              startIcon={<WhatsAppIcon />}
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Abrir WhatsApp con mi pedido
-            </Button>
-          )}
-          <Button
-            component={RouterLink}
-            to={`/rastrear?codigo=${codigoOrden}`}
-            variant="outlined"
-          >
-            Rastrear mi pedido
           </Button>
         </Stack>
       </Paper>

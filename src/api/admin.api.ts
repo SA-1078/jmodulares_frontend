@@ -48,6 +48,8 @@ export async function updateInventoryApi(
   variantId: number,
   payload: {
     stock_actual?: number;
+    /** Stock que se mostraba al editar: el backend aplica solo la diferencia. */
+    stock_anterior?: number;
     stock_minimo_alerta?: number;
     ubicacion_bodega?: string;
   },

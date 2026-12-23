@@ -1,5 +1,6 @@
 import { ChangeEvent, useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -13,8 +14,13 @@ import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
-import { uploadProductImage } from '../../api/catalog.api';
-import { resolveAssetUrl } from '../../api/http';
+import { uploadProductImage } from '../../../api/catalog.api';
+import { resolveAssetUrl } from '../../../api/http';
+import {
+  IMAGE_ACCEPT,
+  IMAGE_UPLOAD_ERROR,
+  useAdminAction,
+} from '../../../hooks/useAdminAction';
 
 export interface ImageDraft {
   id_imagen?: number;
@@ -31,7 +37,7 @@ interface Props {
 
 export function ProductImagesEditor({ images, onChange }: Props) {
   const [newUrl, setNewUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const { error, busy: uploading, run } = useAdminAction();
 
   const appendImage = (url: string) => {
     const trimmed = url.trim();
@@ -52,14 +58,12 @@ export function ProductImagesEditor({ images, onChange }: Props) {
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploading(true);
-    try {
-      const url = await uploadProductImage(file);
-      appendImage(url);
-    } finally {
-      setUploading(false);
-      e.target.value = '';
-    }
+    const input = e.target;
+    await run(
+      async () => appendImage(await uploadProductImage(file)),
+      IMAGE_UPLOAD_ERROR,
+    );
+    input.value = '';
   };
 
   const setPrimary = (idx: number) => {
@@ -105,9 +109,15 @@ export function ProductImagesEditor({ images, onChange }: Props) {
           sx={{ whiteSpace: 'nowrap' }}
         >
           {uploading ? 'Subiendo...' : 'Subir foto'}
-          <input type="file" hidden accept="image/*" onChange={handleUpload} />
+          <input type="file" hidden accept={IMAGE_ACCEPT} onChange={handleUpload} />
         </Button>
       </Stack>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       <Stack spacing={1.2}>
         {images.map((img, idx) => (
@@ -129,6 +139,7 @@ export function ProductImagesEditor({ images, onChange }: Props) {
                 size="small"
                 fullWidth
                 placeholder="Texto alternativo (SEO)"
+                slotProps={{ htmlInput: { maxLength: 180 } }}
                 value={img.alt_text || ''}
                 onChange={(e) =>
                   onChange(

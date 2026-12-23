@@ -30,6 +30,7 @@ import {
   fetchAllCommentsApi,
   updateCommentApi,
 } from '../../api/admin-entities.api';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminReviewsPage() {
   const [reviews, setReviews] = useState<CommentItem[]>([]);
@@ -37,9 +38,23 @@ export function AdminReviewsPage() {
   const [comentario, setComentario] = useState('');
   const [calificacion, setCalificacion] = useState(5);
   const [notice, setNotice] = useState('');
+  const { error, busy, run, clearError } = useAdminAction();
 
   const load = async () => {
     setReviews(await fetchAllCommentsApi());
+  };
+
+  /** Guarda un cambio, avisa del resultado y recarga la lista. */
+  const apply = async (
+    action: () => Promise<unknown>,
+    success: string,
+    failure: string,
+  ) => {
+    setNotice('');
+    if (!(await run(action, failure))) return false;
+    setNotice(success);
+    await load().catch(() => {});
+    return true;
   };
 
   useEffect(() => {
@@ -48,37 +63,50 @@ export function AdminReviewsPage() {
 
   const handleToggleModerated = async (rev: CommentItem) => {
     const next = !(rev.moderado ?? true);
-    await updateCommentApi(rev.id_resena, { moderado: next });
-    setNotice(next ? 'Reseña aprobada y visible en tienda.' : 'Reseña ocultada de la tienda.');
-    await load();
+    await apply(
+      () => updateCommentApi(rev.id_resena, { moderado: next }),
+      next ? 'Reseña aprobada y visible en tienda.' : 'Reseña ocultada de la tienda.',
+      'No se pudo cambiar la visibilidad de la reseña.',
+    );
   };
 
   const openEdit = (rev: CommentItem) => {
+    clearError();
     setEditing(rev);
     setComentario(rev.comentario);
     setCalificacion(rev.calificacion);
   };
 
+  const closeEdit = () => {
+    clearError();
+    setEditing(null);
+  };
+
   const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     if (!editing) return;
-    await updateCommentApi(editing.id_resena, { comentario, calificacion });
-    setEditing(null);
-    setNotice('Reseña actualizada.');
-    await load();
+    const ok = await apply(
+      () => updateCommentApi(editing.id_resena, { comentario, calificacion }),
+      'Reseña actualizada.',
+      'No se pudo actualizar la reseña.',
+    );
+    if (ok) setEditing(null);
   };
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('¿Eliminar esta reseña permanentemente?')) return;
-    await deleteCommentApi(id);
-    setNotice('Reseña eliminada.');
-    await load();
+    await apply(
+      () => deleteCommentApi(id),
+      'Reseña eliminada.',
+      'No se pudo eliminar la reseña.',
+    );
   };
 
   return (
     <Stack spacing={3}>
       <Typography variant="h3">Reseñas de Productos</Typography>
       {notice && <Alert severity="info">{notice}</Alert>}
+      {error && !editing && <Alert severity="error">{error}</Alert>}
 
       <Paper variant="outlined">
         <TableContainer>
@@ -152,7 +180,7 @@ export function AdminReviewsPage() {
         </TableContainer>
       </Paper>
 
-      <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} maxWidth="sm" fullWidth>
+      <Dialog open={Boolean(editing)} onClose={closeEdit} maxWidth="sm" fullWidth>
         <Box component="form" onSubmit={handleSaveEdit}>
           <DialogTitle>Editar Reseña</DialogTitle>
           <DialogContent dividers>
@@ -175,9 +203,10 @@ export function AdminReviewsPage() {
               />
             </Stack>
           </DialogContent>
+          {error && <Alert severity="error">{error}</Alert>}
           <DialogActions sx={{ p: 2 }}>
-            <Button onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button type="submit" variant="contained" color="secondary">
+            <Button onClick={closeEdit}>Cancelar</Button>
+            <Button type="submit" variant="contained" color="secondary" disabled={busy}>
               Guardar cambios
             </Button>
           </DialogActions>

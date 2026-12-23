@@ -8,6 +8,8 @@ import {
 } from 'react';
 import type { CartItem, Product, ProductVariant } from '../types/models';
 import { http, resolveAssetUrl } from '../api/http';
+import { fetchProductBySlug } from '../api/catalog.api';
+import { resolveVolumePrice } from '../utils/pricing';
 import { useAuth } from './AuthContext';
 
 interface CartContextValue {
@@ -27,10 +29,18 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function getProductCartFields(product: Product) {
+  return {
+    precios_volumen: product.precios_volumen ?? null,
+    peso_envio_kg: product.peso_envio_kg ?? null,
+  };
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [items, setItems] = useState<CartItem[]>(() => {
+  // Aquí `precio_unitario` es el precio sin descuento por volumen.
+  const [storedItems, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('jm_cart');
       return saved ? (JSON.parse(saved) as CartItem[]) : [];
@@ -39,13 +49,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  // Carritos guardados antes de incluir precios por volumen y peso.
   useEffect(() => {
-    localStorage.setItem('jm_cart', JSON.stringify(items));
-    if (user?.id_usuario && items.length > 0) {
+    const slugs = new Set(
+      storedItems
+        .filter((i) => i.precios_volumen === undefined)
+        .map((i) => i.slug),
+    );
+    slugs.forEach((slug) => {
+      void fetchProductBySlug(slug)
+        .then((product) =>
+          setItems((prev) =>
+            prev.map((i) =>
+              i.id_producto === product.id_producto
+                ? { ...i, ...getProductCartFields(product) }
+                : i,
+            ),
+          ),
+        )
+        .catch(() => {});
+    });
+    // Solo al cargar: los productos que se agregan después ya traen los datos.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('jm_cart', JSON.stringify(storedItems));
+    if (user?.id_usuario && storedItems.length > 0) {
       http
         .post('/carts', {
           usuario_id: user.id_usuario,
-          items: items.map((i) => ({
+          items: storedItems.map((i) => ({
             id_producto: i.id_producto,
             id_variante: i.id_variante,
             cantidad: i.cantidad,
@@ -53,7 +87,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => {});
     }
-  }, [items, user]);
+  }, [storedItems, user]);
+
+  const items = useMemo(
+    () =>
+      storedItems.map((i) => ({
+        ...i,
+        precio_unitario: resolveVolumePrice(
+          i.precio_unitario,
+          i.precios_volumen,
+          i.cantidad,
+        ),
+      })),
+    [storedItems],
+  );
 
   const addItem = (product: Product, variant: ProductVariant, qty = 1) => {
     const unitPrice = Number(
@@ -72,6 +119,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           i.id_variante === variant.id_variante
             ? {
                 ...i,
+                ...getProductCartFields(product),
                 cantidad: Math.min(
                   i.cantidad + qty,
                   Math.max(variant.stock_actual, 1),
@@ -92,6 +140,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           color_hex: variant.color_hex,
           imagen_url: img,
           precio_unitario: unitPrice,
+          ...getProductCartFields(product),
           cantidad: qty,
           stock_disponible: variant.stock_actual,
         },

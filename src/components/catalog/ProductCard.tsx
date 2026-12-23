@@ -16,6 +16,7 @@ import { Product } from '../../types/models';
 import { resolveAssetUrl } from '../../api/http';
 import { useCart } from '../../context/CartContext';
 import { DISPLAY_FONT } from '../../theme/theme';
+import { ProductCardActions } from './ProductCardActions';
 
 interface ProductCardProps {
   product: Product;
@@ -73,6 +74,8 @@ export function ProductCard({ product }: ProductCardProps) {
         />
       )}
 
+      <ProductCardActions product={product} />
+
       <Box
         component={RouterLink}
         to={`/producto/${product.slug}`}
@@ -82,7 +85,6 @@ export function ProductCard({ product }: ProductCardProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          aspectRatio: '1 / 0.95',
           textDecoration: 'none',
         }}
       >
@@ -91,8 +93,9 @@ export function ProductCard({ product }: ProductCardProps) {
           src={imgSrc}
           alt={product.nombre}
           sx={{
+            // La proporción va en la foto: una vertical no estira la tarjeta.
             width: '100%',
-            height: '100%',
+            aspectRatio: '1 / 0.95',
             objectFit: 'cover',
             borderRadius: 3,
           }}

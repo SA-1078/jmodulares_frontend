@@ -94,12 +94,14 @@ export function AuthPage() {
               <>
                 <TextField
                   label="Nombre completo"
+                  slotProps={{ htmlInput: { maxLength: 100 } }}
                   required
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
                 />
                 <TextField
                   label="Teléfono"
+                  slotProps={{ htmlInput: { maxLength: 20 } }}
                   required
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
@@ -108,6 +110,7 @@ export function AuthPage() {
             )}
             <TextField
               label="Correo electrónico"
+              slotProps={{ htmlInput: { maxLength: 120 } }}
               type="email"
               required
               value={email}

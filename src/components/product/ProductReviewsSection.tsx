@@ -38,7 +38,7 @@ export function ProductReviewsSection({
     setSubmitting(true);
     setFeedback(null);
     try {
-      await addProductComment({
+      const review = await addProductComment({
         id_producto: productId,
         autor_nombre: autor.trim() || 'Cliente verificado',
         calificacion: rating,
@@ -46,7 +46,11 @@ export function ProductReviewsSection({
       });
       setAutor('');
       setText('');
-      setFeedback('¡Gracias! Tu reseña ha sido publicada.');
+      setFeedback(
+        review.moderado === false
+          ? '¡Gracias! Recibimos tu reseña. Se publicará cuando la revisemos.'
+          : '¡Gracias! Tu reseña ha sido publicada.',
+      );
       onReviewAdded();
     } catch {
       setFeedback('No se pudo publicar la reseña en este momento.');
@@ -120,6 +124,7 @@ export function ProductReviewsSection({
             <TextField
               size="small"
               label="Tu nombre"
+              slotProps={{ htmlInput: { maxLength: 100 } }}
               value={autor}
               onChange={(e) => setAutor(e.target.value)}
             />

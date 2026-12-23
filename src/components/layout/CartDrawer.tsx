@@ -31,7 +31,8 @@ export function CartDrawer() {
   const closeDrawer = () => setDrawerOpen(false);
   const { config } = useStoreConfig();
 
-  const freeThreshold = Number(config.envio_gratis_desde || 150);
+  // 0 significa que la tienda no ofrece envío gratis.
+  const freeThreshold = Number(config.envio_gratis_desde || 0);
   const remaining = Math.max(freeThreshold - subtotal, 0);
   const progress = Math.min((subtotal / Math.max(freeThreshold, 1)) * 100, 100);
 

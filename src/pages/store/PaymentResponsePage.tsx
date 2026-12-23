@@ -125,8 +125,8 @@ export function PaymentResponsePage() {
               Estado reportado por Payphone: {result?.status || 'Rechazado'}
             </Typography>
             <Box>
-              <Button component={RouterLink} to="/checkout" variant="contained">
-                Intentar nuevamente
+              <Button component={RouterLink} to="/mis-pedidos" variant="contained">
+                Reintentar desde Mis pedidos
               </Button>
             </Box>
           </Stack>

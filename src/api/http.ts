@@ -83,8 +83,17 @@ export function isNetworkError(err: unknown): boolean {
 
 export function getApiErrorMessage(err: unknown, fallback: string): string {
   if (err && typeof err === 'object' && 'response' in err) {
-    const resp = (err as { response?: { data?: { message?: string | string[] } } })
-      .response;
+    const resp = (err as {
+      response?: { status?: number; data?: { message?: string | string[] } };
+    }).response;
+    if (resp?.status === 413) {
+      return 'El archivo es demasiado grande. Usa uno de menos de 4 MB.';
+    }
+    if (resp?.status === 429) {
+      return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+    }
+    // Los 500 llegan con un texto genérico en inglés que no ayuda a nadie.
+    if (resp?.status && resp.status >= 500 && resp.status !== 503) return fallback;
     const msg = resp?.data?.message;
     if (Array.isArray(msg)) return msg.join(', ');
     if (typeof msg === 'string' && msg) return msg;

@@ -30,6 +30,7 @@ import {
   UserFormDialog,
   UserFormPayload,
 } from '../../components/admin/UserFormDialog';
+import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
@@ -38,6 +39,7 @@ export function AdminUsersPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [notice, setNotice] = useState('');
+  const { error, run } = useAdminAction();
 
   const load = async (q?: string) => {
     const res = await fetchUsersApi(q);
@@ -59,15 +61,20 @@ export function AdminUsersPage() {
       });
       setNotice('Usuario creado correctamente.');
     }
-    await load(search);
+    await load(search).catch(() => {});
   };
 
   const handleDelete = async (u: User) => {
     if (u.id_usuario === currentUser?.id_usuario) return;
     if (!window.confirm(`¿Eliminar al usuario "${u.nombre}" (${u.email})?`)) return;
-    await deleteUserApi(u.id_usuario);
+    setNotice('');
+    const ok = await run(
+      () => deleteUserApi(u.id_usuario),
+      'No se pudo eliminar el usuario.',
+    );
+    if (!ok) return;
     setNotice('Usuario eliminado.');
-    await load(search);
+    await load(search).catch(() => {});
   };
 
   return (
@@ -98,6 +105,7 @@ export function AdminUsersPage() {
       </Stack>
 
       {notice && <Alert severity="success">{notice}</Alert>}
+      {error && <Alert severity="error">{error}</Alert>}
 
       <Paper variant="outlined">
         <TableContainer>

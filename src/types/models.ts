@@ -58,6 +58,7 @@ export interface Product {
     reclinacion?: string;
     piston?: string;
     base?: string;
+    ruedas?: string;
   } | null;
   precios_volumen?: Array<{
     min_cantidad: number;
@@ -97,6 +98,8 @@ export interface CartItem {
   color_hex: string;
   imagen_url: string;
   precio_unitario: number;
+  precios_volumen?: Product['precios_volumen'];
+  peso_envio_kg?: number | null;
   cantidad: number;
   stock_disponible: number;
 }

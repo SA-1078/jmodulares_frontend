@@ -16,6 +16,8 @@ export interface VariantDraft {
   color_hex: string;
   acabado?: string | null;
   stock_actual: number;
+  /** Stock al abrir el formulario; solo en variantes que ya existen. */
+  stock_anterior?: number;
   precio_variante?: number | null;
 }
 
@@ -72,6 +74,7 @@ export function ProductVariantsEditor({ variantes, onChange }: Props) {
                 size="small"
                 fullWidth
                 label="SKU"
+                slotProps={{ htmlInput: { maxLength: 80 } }}
                 value={v.sku}
                 onChange={(e) => updateField(idx, { sku: e.target.value })}
               />
@@ -81,6 +84,7 @@ export function ProductVariantsEditor({ variantes, onChange }: Props) {
                 size="small"
                 fullWidth
                 label="Color"
+                slotProps={{ htmlInput: { maxLength: 60 } }}
                 value={v.color_nombre}
                 onChange={(e) => updateField(idx, { color_nombre: e.target.value })}
               />
@@ -100,6 +104,7 @@ export function ProductVariantsEditor({ variantes, onChange }: Props) {
                 size="small"
                 fullWidth
                 label="Acabado"
+                slotProps={{ htmlInput: { maxLength: 100 } }}
                 value={v.acabado || ''}
                 onChange={(e) => updateField(idx, { acabado: e.target.value })}
               />

@@ -6,6 +6,9 @@ import { StoreConfigProvider } from './context/StoreConfigContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { App } from './App';
+import { reloadOnStaleChunk } from './utils/staleChunk';
+
+reloadOnStaleChunk();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
