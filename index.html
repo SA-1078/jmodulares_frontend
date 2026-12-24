@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>JModulares | Tienda Online de Sillas Ergonómicas y Ejecutivas en Ecuador</title>
     <meta
       name="description"
@@ -20,18 +22,12 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Aplica el tema guardado antes de cargar la app, para que no parpadee. -->
+    <!-- El script va en un archivo: la política de seguridad no admite código en línea. -->
     <style>
       html { background: #faf5ec; }
       html[data-tema='dark'] { background: #17100d; color-scheme: dark; }
     </style>
-    <script>
-      try {
-        if (localStorage.getItem('jm_tema') === 'dark') {
-          document.documentElement.setAttribute('data-tema', 'dark');
-        }
-      } catch (e) {}
-    </script>
+    <script src="/tema.js"></script>
   </head>
   <body>
     <div id="root"></div>

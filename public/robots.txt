@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /mi-cuenta
+Disallow: /mis-pedidos
+Disallow: /pago/
+
+Sitemap: https://jmodulares.vercel.app/sitemap.xml
