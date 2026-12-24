@@ -122,8 +122,12 @@ export async function createLeadApi(payload: {
   return unwrapData<Lead>(res.data);
 }
 
-export async function fetchLeadsApi(): Promise<PaginatedResponse<Lead>> {
-  const res = await http.get('/crm', { params: { page: 1, limit: 50 } });
+export async function fetchLeadsApi(params: {
+  page: number;
+  limit: number;
+  search?: string;
+}): Promise<PaginatedResponse<Lead>> {
+  const res = await http.get('/crm', { params });
   return unwrapData<PaginatedResponse<Lead>>(res.data);
 }
 

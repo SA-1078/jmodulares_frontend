@@ -63,6 +63,7 @@ export function CheckoutPage() {
     codigo_orden: string;
     whatsappUrl?: string;
     transferTotal?: number;
+    venceEn?: string | null;
   } | null>(null);
 
   const { paying, payError, pay } = usePayphonePayment();
@@ -130,6 +131,7 @@ export function CheckoutPage() {
         setCompletedInfo({
           codigo_orden: order.codigo_orden,
           transferTotal: Number(order.total),
+          venceEn: order.vence_en,
         });
       }
     } catch (err: unknown) {
@@ -162,6 +164,7 @@ export function CheckoutPage() {
         codigoOrden={completedInfo.codigo_orden}
         whatsappUrl={completedInfo.whatsappUrl}
         transferTotal={completedInfo.transferTotal}
+        venceEn={completedInfo.venceEn}
       />
     );
   }

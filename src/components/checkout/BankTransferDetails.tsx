@@ -1,6 +1,7 @@
 import { Alert, Box, Button, Typography } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { useStoreConfig } from '../../context/StoreConfigContext';
+import { formatDeadline } from '../../utils/ecuadorDate';
 import { getBankRows } from '../../utils/bankDetails';
 import { buildWhatsappLink } from '../../utils/whatsapp';
 import { CopyableRow } from './CopyableRow';
@@ -8,9 +9,11 @@ import { CopyableRow } from './CopyableRow';
 interface Props {
   codigoOrden: string;
   total: number;
+  /** Hasta cuándo se reserva el pedido sin pago. */
+  venceEn?: string | null;
 }
 
-export function BankTransferDetails({ codigoOrden, total }: Props) {
+export function BankTransferDetails({ codigoOrden, total, venceEn }: Props) {
   const { config } = useStoreConfig();
   const rows = getBankRows(config.datos_bancarios);
   const amount = Number(total).toFixed(2);
@@ -46,6 +49,12 @@ export function BankTransferDetails({ codigoOrden, total }: Props) {
             ? 'Escríbenos por WhatsApp y te enviamos los datos de la cuenta.'
             : 'Contáctanos y te enviamos los datos de la cuenta.'}
         </Alert>
+      )}
+      {venceEn && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          Reservamos tu pedido hasta el {formatDeadline(venceEn)}. Envíanos el
+          comprobante antes; si no, se cancelará.
+        </Typography>
       )}
       {whatsappHref && (
         <Button

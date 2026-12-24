@@ -58,7 +58,6 @@ export async function fetchProductComments(productId: number): Promise<{
 
 export async function addProductComment(payload: {
   id_producto: number;
-  autor_nombre: string;
   calificacion: number;
   comentario: string;
 }): Promise<CommentItem> {

@@ -9,3 +9,16 @@ export function toEcuadorDay(date: Date | string | number): string {
     .toISOString()
     .slice(0, 10);
 }
+
+/** Fecha y hora de Ecuador, por ejemplo "vie, 26 dic, 14:30". */
+export function formatDeadline(date: string): string {
+  return new Date(date).toLocaleString('es-EC', {
+    timeZone: 'America/Guayaquil',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}

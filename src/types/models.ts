@@ -198,6 +198,8 @@ export interface Order {
   metodo_pago: string;
   estado: string;
   stock_descontado?: boolean;
+  /** Hasta cuándo se reserva el stock sin pago; null si no vence. */
+  vence_en?: string | null;
   fecha_venta: string;
   payphone_payment_url?: string | null;
   detalles: OrderDetail[];

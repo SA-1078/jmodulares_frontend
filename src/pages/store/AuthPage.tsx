@@ -18,7 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../api/http';
 
 /** Únicas páginas a las que se vuelve tras entrar. */
-const REDIRECTS = ['/checkout', '/favoritos', '/mi-cuenta'];
+const REDIRECTS = /^\/(checkout|favoritos|mi-cuenta|producto\/[a-z0-9-]+)$/;
 
 export function AuthPage() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export function AuthPage() {
   );
 
   const redirectParam = searchParams.get('redirect') ?? '';
-  const redirectTo = REDIRECTS.includes(redirectParam) ? redirectParam : '/';
+  const redirectTo = REDIRECTS.test(redirectParam) ? redirectParam : '/';
 
   useEffect(() => {
     setTab(searchParams.get('modo') === 'registro' ? 1 : 0);

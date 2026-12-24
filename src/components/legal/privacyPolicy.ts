@@ -39,7 +39,7 @@ export function buildPrivacyPolicy(config: StoreConfig): LegalMeta {
           'Entrega: provincia, ciudad y dirección. Si las guardas en Mi cuenta, las usamos por defecto cuando eliges envío a domicilio.',
           'Pedidos: los datos anteriores tal como los confirmaste, los productos, el importe, la forma de pago, las referencias para llegar, el horario preferido y tus notas, para preparar, entregar y respaldar la compra.',
           'Contacto y cotizaciones: nombre, correo, teléfono, mensaje y, si compras para una empresa, sus datos, para responderte.',
-          'Reseñas: tu calificación, comentario y nombre. Si tienes la sesión iniciada, usamos el nombre de tu cuenta. El nombre y el comentario se publican en la ficha del producto.',
+          'Reseñas: tu calificación, comentario y el nombre de tu cuenta. El nombre y el comentario se publican en la ficha del producto.',
           'Seguridad: fecha, dirección IP, navegador y correo de cada inicio de sesión, para detectar accesos no autorizados.',
           'Actividad: con la sesión iniciada, tu carrito, las últimas 50 sillas que viste y tus últimas 50 búsquedas, para saber qué productos interesan más.',
         ],

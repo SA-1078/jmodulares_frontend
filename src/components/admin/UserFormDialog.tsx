@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
+  FormHelperText,
   Grid2 as Grid,
   InputLabel,
   MenuItem,
@@ -28,11 +29,13 @@ export interface UserFormPayload {
 interface Props {
   open: boolean;
   user: User | null;
+  /** Nadie puede quitarse su propio rol. */
+  isSelf: boolean;
   onClose: () => void;
   onSave: (payload: UserFormPayload, id?: number) => Promise<void>;
 }
 
-export function UserFormDialog({ open, user, onClose, onSave }: Props) {
+export function UserFormDialog({ open, user, isSelf, onClose, onSave }: Props) {
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
@@ -111,7 +114,7 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth>
+              <FormControl fullWidth disabled={isSelf}>
                 <InputLabel>Rol</InputLabel>
                 <Select
                   label="Rol"
@@ -124,6 +127,9 @@ export function UserFormDialog({ open, user, onClose, onSave }: Props) {
                   <MenuItem value="empleado">Empleado / Staff</MenuItem>
                   <MenuItem value="cliente">Cliente</MenuItem>
                 </Select>
+                {isSelf && (
+                  <FormHelperText>No puedes cambiar tu propio rol.</FormHelperText>
+                )}
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>

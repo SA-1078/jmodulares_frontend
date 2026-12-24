@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -21,16 +21,16 @@ import { exportSalesCsvApi } from '../../api/account.api';
 import { getApiErrorMessage } from '../../api/http';
 import { OrderDetailDialog } from '../../components/admin/OrderDetailDialog';
 import { OrderStatusActionDialog } from '../../components/admin/OrderStatusActionDialog';
+import { AdminPagination } from '../../components/admin/AdminPagination';
 import { AdminOrdersTable } from '../../components/admin/AdminOrdersTable';
 import {
   ALL_ORDER_STATUSES,
   isDeletableOrderStatus,
   requiresTransitionReason,
 } from '../../utils/orderStatus';
-import { toEcuadorDay } from '../../utils/ecuadorDate';
+import { usePagedList } from '../../hooks/usePagedList';
 
 export function AdminOrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
   const [statusFilter, setStatusFilter] = useState('TODOS');
   const [search, setSearch] = useState('');
   const [fromDate, setFromDate] = useState('');
@@ -46,30 +46,17 @@ export function AdminOrdersPage() {
     text: string;
   } | null>(null);
 
-  const load = async () => {
-    const res = await fetchAdminOrdersApi(1, 100);
-    setOrders(res.items);
-  };
-
-  useEffect(() => {
-    void load().catch(() => {});
-  }, []);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
-      if (statusFilter !== 'TODOS' && o.estado !== statusFilter) return false;
-      const day = toEcuadorDay(o.fecha_venta);
-      if (fromDate && day < fromDate) return false;
-      if (toDate && day > toDate) return false;
-      if (!q) return true;
-      return (
-        o.codigo_orden.toLowerCase().includes(q) ||
-        o.cliente_nombre.toLowerCase().includes(q) ||
-        o.cliente_email.toLowerCase().includes(q)
-      );
-    });
-  }, [orders, statusFilter, search, fromDate, toDate]);
+  const {
+    items: orders,
+    loadError,
+    reload: load,
+    pagination,
+  } = usePagedList(fetchAdminOrdersApi, {
+    search: search.trim() || undefined,
+    estado: statusFilter !== 'TODOS' ? statusFilter : undefined,
+    from: fromDate || undefined,
+    to: toDate || undefined,
+  });
 
   const handleStatusChange = async (order: Order, nextStatus: string) => {
     if (nextStatus === order.estado) return;
@@ -231,13 +218,17 @@ export function AdminOrdersPage() {
         </Alert>
       )}
 
+      {loadError && <Alert severity="error">{loadError}</Alert>}
+
       <AdminOrdersTable
-        orders={filtered}
+        orders={orders}
         onStatusChange={(order, next) => void handleStatusChange(order, next)}
         onSelectOrder={setSelected}
         onGeneratePayphoneLink={(order) => void handleGeneratePayphoneLink(order)}
         onDeleteOrder={(order) => void handleDelete(order)}
       />
+
+      <AdminPagination {...pagination} />
 
       <OrderDetailDialog order={selected} onClose={() => setSelected(null)} />
       <OrderStatusActionDialog

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -30,25 +30,24 @@ import {
   UserFormDialog,
   UserFormPayload,
 } from '../../components/admin/UserFormDialog';
+import { AdminPagination } from '../../components/admin/AdminPagination';
+import { usePagedList } from '../../hooks/usePagedList';
 import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [notice, setNotice] = useState('');
   const { error, run } = useAdminAction();
 
-  const load = async (q?: string) => {
-    const res = await fetchUsersApi(q);
-    setUsers(res.items);
-  };
-
-  useEffect(() => {
-    void load(search).catch(() => {});
-  }, [search]);
+  const {
+    items: users,
+    loadError,
+    reload: load,
+    pagination,
+  } = usePagedList(fetchUsersApi, { search: search.trim() || undefined });
 
   const handleSave = async (payload: UserFormPayload, id?: number) => {
     if (id) {
@@ -61,7 +60,7 @@ export function AdminUsersPage() {
       });
       setNotice('Usuario creado correctamente.');
     }
-    await load(search).catch(() => {});
+    await load();
   };
 
   const handleDelete = async (u: User) => {
@@ -77,7 +76,7 @@ export function AdminUsersPage() {
     );
     if (!ok) return;
     setNotice('Usuario eliminado.');
-    await load(search).catch(() => {});
+    await load();
   };
 
   return (
@@ -108,7 +107,9 @@ export function AdminUsersPage() {
       </Stack>
 
       {notice && <Alert severity="success">{notice}</Alert>}
-      {error && <Alert severity="error">{error}</Alert>}
+      {(error || loadError) && (
+        <Alert severity="error">{error || loadError}</Alert>
+      )}
 
       <Paper variant="outlined">
         <TableContainer>
@@ -167,11 +168,13 @@ export function AdminUsersPage() {
             </TableBody>
           </Table>
         </TableContainer>
+        <AdminPagination {...pagination} />
       </Paper>
 
       <UserFormDialog
         open={dialogOpen}
         user={editing}
+        isSelf={editing?.id_usuario === currentUser?.id_usuario}
         onClose={() => setDialogOpen(false)}
         onSave={handleSave}
       />

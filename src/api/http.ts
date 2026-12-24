@@ -90,7 +90,7 @@ export function getApiErrorMessage(err: unknown, fallback: string): string {
       return 'El archivo es demasiado grande. Usa uno de menos de 4 MB.';
     }
     if (resp?.status === 429) {
-      return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+      return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.';
     }
     // Los 500 llegan con un texto genérico en inglés que no ayuda a nadie.
     if (resp?.status && resp.status >= 500 && resp.status !== 503) return fallback;

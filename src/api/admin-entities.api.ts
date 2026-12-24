@@ -70,12 +70,12 @@ export async function deleteCommentApi(id: number): Promise<void> {
 }
 
 // --- Usuarios ---
-export async function fetchUsersApi(
-  search?: string,
-): Promise<PaginatedResponse<User>> {
-  const res = await http.get('/users', {
-    params: { page: 1, limit: 100, ...(search ? { search } : {}) },
-  });
+export async function fetchUsersApi(params: {
+  page: number;
+  limit: number;
+  search?: string;
+}): Promise<PaginatedResponse<User>> {
+  const res = await http.get('/users', { params });
   return unwrapData<PaginatedResponse<User>>(res.data);
 }
 

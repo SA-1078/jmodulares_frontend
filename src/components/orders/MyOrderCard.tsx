@@ -106,6 +106,7 @@ export function MyOrderCard({ order, paying, onPay }: Props) {
               <BankTransferDetails
                 codigoOrden={order.codigo_orden}
                 total={order.total}
+                venceEn={order.vence_en}
               />
             </Box>
           </Collapse>

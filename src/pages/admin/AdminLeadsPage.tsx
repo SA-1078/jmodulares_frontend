@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   IconButton,
@@ -12,26 +12,25 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import type { Lead } from '../../types/models';
 import { fetchLeadsApi, updateLeadStatusApi } from '../../api/admin.api';
 import { deleteLeadApi } from '../../api/admin-entities.api';
+import { AdminPagination } from '../../components/admin/AdminPagination';
+import { usePagedList } from '../../hooks/usePagedList';
 import { useAdminAction } from '../../hooks/useAdminAction';
 
 export function AdminLeadsPage() {
-  const [leads, setLeads] = useState<Lead[]>([]);
+  const [search, setSearch] = useState('');
+  const {
+    items: leads,
+    loadError,
+    reload: load,
+    pagination,
+  } = usePagedList(fetchLeadsApi, { search: search.trim() || undefined });
   const { error, run } = useAdminAction();
-
-  const load = async () => {
-    const res = await fetchLeadsApi();
-    setLeads(res.items);
-  };
-
-  useEffect(() => {
-    void load().catch(() => {});
-  }, []);
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('¿Eliminar este lead de CRM?')) return;
@@ -39,7 +38,7 @@ export function AdminLeadsPage() {
       () => deleteLeadApi(id),
       'No se pudo eliminar el lead.',
     );
-    if (ok) await load().catch(() => {});
+    if (ok) await load();
   };
 
   const handleStatusChange = async (id: number, estado: string) => {
@@ -47,13 +46,22 @@ export function AdminLeadsPage() {
       () => updateLeadStatusApi(id, estado),
       'No se pudo cambiar el estado del lead.',
     );
-    if (ok) await load().catch(() => {});
+    if (ok) await load();
   };
 
   return (
     <Stack spacing={3}>
       <Typography variant="h3">Leads y Cotizaciones Corporativas</Typography>
-      {error && <Alert severity="error">{error}</Alert>}
+      <TextField
+        size="small"
+        placeholder="Buscar nombre o correo..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        sx={{ maxWidth: { sm: 360 } }}
+      />
+      {(error || loadError) && (
+        <Alert severity="error">{error || loadError}</Alert>
+      )}
       <Paper variant="outlined">
         <TableContainer>
           <Table>
@@ -107,13 +115,14 @@ export function AdminLeadsPage() {
               {leads.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} align="center">
-                    No hay leads registrados todavía.
+                    {search ? 'Ningún lead coincide con la búsqueda.' : 'No hay leads registrados todavía.'}
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
+        <AdminPagination {...pagination} />
       </Paper>
     </Stack>
   );

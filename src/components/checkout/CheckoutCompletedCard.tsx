@@ -7,11 +7,13 @@ export function CheckoutCompletedCard({
   codigoOrden,
   whatsappUrl,
   transferTotal,
+  venceEn,
 }: {
   codigoOrden: string;
   whatsappUrl?: string;
   /** Total a transferir; solo en pedidos por transferencia. */
   transferTotal?: number;
+  venceEn?: string | null;
 }) {
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
@@ -28,6 +30,7 @@ export function CheckoutCompletedCard({
               <BankTransferDetails
                 codigoOrden={codigoOrden}
                 total={transferTotal}
+                venceEn={venceEn}
               />
               <Typography variant="body2" color="text.secondary">
                 Puedes volver a ver estos datos en Mis pedidos.

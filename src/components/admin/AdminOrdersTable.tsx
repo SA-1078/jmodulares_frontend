@@ -16,6 +16,7 @@ import {
 import LinkIcon from '@mui/icons-material/Link';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { formatDeadline } from '../../utils/ecuadorDate';
 import type { Order } from '../../types/models';
 import {
   getAllowedNextStatuses,
@@ -71,6 +72,15 @@ export function AdminOrdersTable({
                     <Typography variant="caption" color="text.secondary">
                       {new Date(order.fecha_venta).toLocaleDateString('es-EC')}
                     </Typography>
+                    {order.vence_en && (
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        display="block"
+                      >
+                        Se cancela: {formatDeadline(order.vence_en)}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Typography variant="body2" fontWeight={600}>

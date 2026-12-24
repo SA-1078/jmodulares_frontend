@@ -119,12 +119,16 @@ export async function fetchMyOrdersApi(): Promise<Order[]> {
   return unwrapData<Order[]>(res.data);
 }
 
-export async function fetchAdminOrdersApi(
-  page = 1,
-  limit = 25,
-  search = '',
-): Promise<PaginatedResponse<Order>> {
-  const res = await http.get('/sales', { params: { page, limit, search } });
+export async function fetchAdminOrdersApi(params: {
+  page: number;
+  limit: number;
+  search?: string;
+  estado?: string;
+  /** Días de Ecuador, "YYYY-MM-DD". */
+  from?: string;
+  to?: string;
+}): Promise<PaginatedResponse<Order>> {
+  const res = await http.get('/sales', { params });
   return unwrapData<PaginatedResponse<Order>>(res.data);
 }
 
