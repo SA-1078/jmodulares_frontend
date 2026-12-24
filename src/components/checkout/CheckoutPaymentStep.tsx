@@ -22,6 +22,8 @@ interface Props {
   paymentMethod: 'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA';
   onSelectPayment: (m: 'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA') => void;
   submitting: boolean;
+  /** El total mostrado aún se está recalculando. */
+  recalculating: boolean;
   onBack: () => void;
   onSubmit: () => void;
 }
@@ -30,6 +32,7 @@ export function CheckoutPaymentStep({
   paymentMethod,
   onSelectPayment,
   submitting,
+  recalculating,
   onBack,
   onSubmit,
 }: Props) {
@@ -141,7 +144,7 @@ export function CheckoutPaymentStep({
           variant="contained"
           color={paymentMethod === 'WHATSAPP' ? 'success' : 'secondary'}
           size="large"
-          disabled={submitting || !acceptedTerms}
+          disabled={submitting || recalculating || !acceptedTerms}
           onClick={onSubmit}
         >
           {submitting

@@ -180,6 +180,7 @@ export function CartDrawer() {
                         </Typography>
                         <IconButton
                           size="small"
+                          disabled={item.cantidad >= item.stock_disponible}
                           onClick={() =>
                             updateQuantity(item.id_variante, item.cantidad + 1)
                           }

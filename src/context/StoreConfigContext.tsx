@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { fetchStoreConfig } from '../api/catalog.api';
+import { withRetry } from '../utils/retry';
 import type { StoreConfig } from '../types/models';
 
 const EMPTY_STORE_CONFIG: StoreConfig = {
@@ -23,25 +24,32 @@ const EMPTY_STORE_CONFIG: StoreConfig = {
   banners_home: null,
 };
 
+/** `failed` solo si nunca cargó: después se conserva la última conocida. */
+type StoreConfigStatus = 'loading' | 'ready' | 'failed';
+
 interface StoreConfigContextValue {
   config: StoreConfig;
+  status: StoreConfigStatus;
   refreshConfig: () => Promise<void>;
 }
 
 const StoreConfigContext = createContext<StoreConfigContextValue>({
   config: EMPTY_STORE_CONFIG,
+  status: 'loading',
   refreshConfig: async () => {},
 });
 
 export function StoreConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<StoreConfig>(EMPTY_STORE_CONFIG);
+  const [status, setStatus] = useState<StoreConfigStatus>('loading');
 
   async function refreshConfig() {
     try {
-      const remote = await fetchStoreConfig();
-      if (remote) setConfig(remote);
+      const remote = await withRetry(fetchStoreConfig);
+      setConfig(remote);
+      setStatus('ready');
     } catch {
-      setConfig(EMPTY_STORE_CONFIG);
+      setStatus((prev) => (prev === 'ready' ? prev : 'failed'));
     }
   }
 
@@ -50,7 +58,7 @@ export function StoreConfigProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <StoreConfigContext.Provider value={{ config, refreshConfig }}>
+    <StoreConfigContext.Provider value={{ config, status, refreshConfig }}>
       {children}
     </StoreConfigContext.Provider>
   );

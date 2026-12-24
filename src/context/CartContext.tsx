@@ -1,14 +1,17 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { CartItem, Product, ProductVariant } from '../types/models';
 import { http, resolveAssetUrl } from '../api/http';
-import { fetchProductBySlug } from '../api/catalog.api';
+import { fetchProducts } from '../api/catalog.api';
+import { getProductCartFields, syncCartItems } from '../utils/cartSync';
 import { resolveVolumePrice } from '../utils/pricing';
 import { useAuth } from './AuthContext';
 
@@ -25,16 +28,14 @@ interface CartContextValue {
   updateQuantity: (variantId: number, qty: number) => void;
   removeItem: (variantId: number) => void;
   clearCart: () => void;
+  /** Cambios de precio o stock detectados al poner el carrito al día. */
+  notices: string[];
+  dismissNotices: () => void;
+  /** Actualiza precios y stock; devuelve true si algo cambió para el cliente. */
+  syncCart: () => Promise<boolean>;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
-
-function getProductCartFields(product: Product) {
-  return {
-    precios_volumen: product.precios_volumen ?? null,
-    peso_envio_kg: product.peso_envio_kg ?? null,
-  };
-}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -49,29 +50,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // Carritos guardados antes de incluir precios por volumen y peso.
-  useEffect(() => {
-    const slugs = new Set(
-      storedItems
-        .filter((i) => i.precios_volumen === undefined)
-        .map((i) => i.slug),
-    );
-    slugs.forEach((slug) => {
-      void fetchProductBySlug(slug)
-        .then((product) =>
-          setItems((prev) =>
-            prev.map((i) =>
-              i.id_producto === product.id_producto
-                ? { ...i, ...getProductCartFields(product) }
-                : i,
-            ),
-          ),
-        )
-        .catch(() => {});
+  const [notices, setNotices] = useState<string[]>([]);
+
+  const latestItems = useRef(storedItems);
+  latestItems.current = storedItems;
+
+  const syncCart = useCallback(async () => {
+    const ids = [...new Set(latestItems.current.map((i) => i.id_producto))];
+    if (ids.length === 0) return false;
+    const { items: products } = await fetchProducts({
+      ids: ids.join(','),
+      limit: 100,
     });
-    // Solo al cargar: los productos que se agregan después ya traen los datos.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Lo que se agregó durante la consulta ya trae datos actuales.
+    const checked = latestItems.current.filter((i) =>
+      ids.includes(i.id_producto),
+    );
+    const added = latestItems.current.filter(
+      (i) => !ids.includes(i.id_producto),
+    );
+    const result = syncCartItems(checked, products);
+    setItems([...result.items, ...added]);
+    if (result.notices.length === 0) return false;
+    setNotices(result.notices);
+    return true;
   }, []);
+
+  // El carrito guardado puede tener días: el precio y el stock ya cambiaron.
+  useEffect(() => {
+    void syncCart().catch(() => {});
+  }, [syncCart]);
 
   useEffect(() => {
     localStorage.setItem('jm_cart', JSON.stringify(storedItems));
@@ -156,7 +164,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
     setItems((prev) =>
       prev.map((i) =>
-        i.id_variante === variantId ? { ...i, cantidad: qty } : i,
+        i.id_variante === variantId
+          ? { ...i, cantidad: Math.min(qty, Math.max(i.stock_disponible, 1)) }
+          : i,
       ),
     );
   };
@@ -165,7 +175,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((i) => i.id_variante !== variantId));
   };
 
-  const clearCart = () => setItems([]);
+  const clearCart = () => {
+    setItems([]);
+    setNotices([]);
+  };
 
   const totalItems = useMemo(
     () => items.reduce((sum, i) => sum + i.cantidad, 0),
@@ -197,6 +210,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         removeItem,
         clearCart,
+        notices,
+        dismissNotices: () => setNotices([]),
+        syncCart,
       }}
     >
       {children}

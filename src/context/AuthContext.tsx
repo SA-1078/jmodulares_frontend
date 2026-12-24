@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { http, unwrapData } from '../api/http';
+import { withRetry } from '../utils/retry';
 import { loginApi, registerApi } from '../api/admin.api';
 import type { User } from '../types/models';
 
@@ -33,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(Boolean(token));
+  // Al cambiar, se vuelve a pedir el perfil con la misma sesión.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -61,25 +64,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let active = true;
-    http
-      .get('/auth/profile')
+    withRetry(() => http.get('/auth/profile'))
       .then((res) => {
         if (active) setUser(unwrapData<User>(res.data));
       })
-      .catch(() => {
-        if (active) {
-          localStorage.removeItem('jm_token');
-          setToken(null);
-          setUser(null);
-        }
-      })
+      // Un 401 ya cierra la sesión en http.ts; otro fallo no la invalida.
+      .catch(() => {})
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, attempt]);
+
+  // La sesión sigue guardada pero no se pudo cargar: se reintenta al volver.
+  const isPending = Boolean(token) && !user && !loading;
+  useEffect(() => {
+    if (!isPending) return;
+    const retry = () => setAttempt((prev) => prev + 1);
+    window.addEventListener('focus', retry);
+    window.addEventListener('online', retry);
+    return () => {
+      window.removeEventListener('focus', retry);
+      window.removeEventListener('online', retry);
+    };
+  }, [isPending]);
 
   async function login(email: string, password: string): Promise<User> {
     const res = await loginApi(email, password);

@@ -15,14 +15,12 @@ import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import { CartItem } from '../../types/models';
 import { DISPLAY_FONT } from '../../theme/theme';
-import { validateCouponApi } from '../../api/orders.api';
-import { getApiErrorMessage } from '../../api/http';
+import type { CouponState } from '../../hooks/useCoupon';
 
 interface Props {
   items: CartItem[];
   subtotal: number;
-  appliedCoupon: { codigo: string; descuento: number } | null;
-  onApplyCoupon: (coupon: { codigo: string; descuento: number } | null) => void;
+  coupon: CouponState;
   costoEnvio: number;
   ivaPorcentaje: number;
 }
@@ -30,14 +28,12 @@ interface Props {
 export function OrderSummarySidebar({
   items,
   subtotal,
-  appliedCoupon,
-  onApplyCoupon,
+  coupon,
   costoEnvio,
   ivaPorcentaje,
 }: Props) {
+  const { applied: appliedCoupon, validating, error: couponError } = coupon;
   const [couponInput, setCouponInput] = useState(appliedCoupon?.codigo || '');
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [validating, setValidating] = useState(false);
 
   const descuento = appliedCoupon?.descuento || 0;
   const taxable = Math.max(subtotal - descuento, 0);
@@ -46,25 +42,12 @@ export function OrderSummarySidebar({
 
   const handleValidateCoupon = async () => {
     const code = couponInput.trim();
-    if (!code) return;
-    setValidating(true);
-    setCouponError(null);
-    try {
-      const res = await validateCouponApi(code, subtotal);
-      onApplyCoupon({ codigo: res.codigo, descuento: res.descuento });
-      setCouponInput(res.codigo);
-    } catch (err: unknown) {
-      onApplyCoupon(null);
-      setCouponError(getApiErrorMessage(err, 'Cupón inválido o vencido.'));
-    } finally {
-      setValidating(false);
-    }
+    if (code) await coupon.apply(code);
   };
 
   const handleRemoveCoupon = () => {
-    onApplyCoupon(null);
+    coupon.remove();
     setCouponInput('');
-    setCouponError(null);
   };
 
   return (
@@ -228,7 +211,7 @@ export function OrderSummarySidebar({
                 value={couponInput}
                 onChange={(e) => {
                   setCouponInput(e.target.value.toUpperCase());
-                  if (couponError) setCouponError(null);
+                  if (couponError) coupon.clearError();
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {

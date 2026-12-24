@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -17,6 +17,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import { CartNotices } from '../../components/checkout/CartNotices';
 import { CheckoutAuthRequired } from '../../components/checkout/CheckoutAuthRequired';
 import { CheckoutCompletedCard } from '../../components/checkout/CheckoutCompletedCard';
 import { CheckoutPayphoneCard } from '../../components/checkout/CheckoutPayphoneCard';
@@ -33,6 +34,7 @@ import { CheckoutCustomerStep } from '../../components/checkout/CheckoutCustomer
 import { CheckoutPaymentStep } from '../../components/checkout/CheckoutPaymentStep';
 import { OrderSummarySidebar } from '../../components/checkout/OrderSummarySidebar';
 import { SeoHead } from '../../components/seo/SeoHead';
+import { useCoupon } from '../../hooks/useCoupon';
 import { useCheckoutForm } from '../../hooks/useCheckoutForm';
 import { useShippingQuote } from '../../hooks/useShippingQuote';
 import { usePayphonePayment } from '../../hooks/usePayphonePayment';
@@ -44,7 +46,7 @@ const STEPS = ['Entrega', 'Tus datos', 'Pago'];
 export function CheckoutPage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, syncCart } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { config } = useStoreConfig();
   const { zones, zonesError, zone, delivery, setDelivery, customer, setCustomer } =
@@ -54,10 +56,7 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<
     'PAYPHONE' | 'WHATSAPP' | 'TRANSFERENCIA'
   >('PAYPHONE');
-  const [appliedCoupon, setAppliedCoupon] = useState<{
-    codigo: string;
-    descuento: number;
-  } | null>(null);
+  const coupon = useCoupon(subtotal);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [completedInfo, setCompletedInfo] = useState<{
@@ -72,10 +71,14 @@ export function CheckoutPage() {
   const shippingCost = useShippingQuote({
     tipoEntrega: delivery.tipo_entrega,
     zone,
-    subtotalNeto: Math.max(subtotal - (appliedCoupon?.descuento || 0), 0),
+    subtotalNeto: Math.max(subtotal - (coupon.applied?.descuento || 0), 0),
     pesoKg: getCartWeightKg(items),
     envioGratisDesde: Number(config.envio_gratis_desde || 0),
   });
+
+  useEffect(() => {
+    void syncCart().catch(() => {});
+  }, [syncCart]);
 
   const handleSubmit = async () => {
     setSubmitting(true);
@@ -93,7 +96,7 @@ export function CheckoutPage() {
       fecha_entrega_preferida: delivery.fecha_entrega_preferida || undefined,
       horario_entrega: delivery.horario_entrega || undefined,
       notas_pedido: delivery.notas_pedido || undefined,
-      codigo_cupon: appliedCoupon?.codigo,
+      codigo_cupon: coupon.applied?.codigo,
       metodo_pago: paymentMethod,
       detalles: items.map((i) => ({
         id_variante: i.id_variante,
@@ -102,6 +105,11 @@ export function CheckoutPage() {
     };
 
     try {
+      // El servidor cobra el precio actual: si cambió, el cliente debe verlo antes.
+      if (await syncCart()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       if (paymentMethod === 'WHATSAPP') {
         const res = await createWhatsappOrderApi(payload);
         clearCart();
@@ -172,6 +180,7 @@ export function CheckoutPage() {
   if (items.length === 0) {
     return (
       <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
+        <CartNotices />
         <Typography variant="h4" sx={{ mb: 2 }}>
           Tu carrito está vacío
         </Typography>
@@ -224,6 +233,8 @@ export function CheckoutPage() {
         </Alert>
       )}
 
+      <CartNotices />
+
       <Grid container spacing={{ xs: 3, md: 4 }}>
         <Grid size={{ xs: 12, md: 7.5 }}>
           <Paper variant="outlined" sx={{ p: { xs: 2.25, sm: 3, md: 4 }, borderRadius: 5 }}>
@@ -248,6 +259,7 @@ export function CheckoutPage() {
                 paymentMethod={paymentMethod}
                 onSelectPayment={setPaymentMethod}
                 submitting={submitting}
+                recalculating={coupon.validating}
                 onBack={() => setStep(1)}
                 onSubmit={handleSubmit}
               />
@@ -260,10 +272,9 @@ export function CheckoutPage() {
             <OrderSummarySidebar
               items={items}
               subtotal={subtotal}
-              appliedCoupon={appliedCoupon}
-              onApplyCoupon={setAppliedCoupon}
+              coupon={coupon}
               costoEnvio={shippingCost}
-              ivaPorcentaje={Number(config.iva_porcentaje || 15)}
+              ivaPorcentaje={Number(config.iva_porcentaje ?? 15)}
             />
           </Box>
         </Grid>

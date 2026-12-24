@@ -13,12 +13,14 @@ export function getConfiguredRuc(bank: StoreConfig['datos_bancarios']): string {
 
 /** Datos para transferir, o [] si la tienda aún no configuró su cuenta. */
 export function getBankRows(bank: StoreConfig['datos_bancarios']): BankRow[] {
-  if (!bank?.numero_cuenta?.trim()) return [];
+  // Un texto provisional como "POR_CONFIGURAR" no es una cuenta.
+  const digits = bank?.numero_cuenta?.replace(/\D/g, '') ?? '';
+  if (!bank || digits.length < 6) return [];
   return [
     { label: 'Banco', value: bank.banco },
     { label: 'Tipo de cuenta', value: bank.tipo_cuenta },
     { label: 'Número de cuenta', value: bank.numero_cuenta },
     { label: 'Titular', value: bank.titular },
-    { label: 'RUC / Cédula', value: bank.ruc_cedula },
+    { label: 'RUC / Cédula', value: getConfiguredRuc(bank) },
   ].filter((row): row is BankRow => Boolean(row.value?.trim()));
 }
